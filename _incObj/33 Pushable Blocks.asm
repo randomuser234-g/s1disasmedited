@@ -188,9 +188,15 @@ loc_C0E6:
 loc_C104:
 		move.w	(sp)+,d4
 		lea	(v_player).w,a1
+		bsr.s	.skiptails
+		lea	(v_player2).w,a1
+
+.skiptails:
+
 		bclr	#3,obStatus(a1)
 		bset	#1,obStatus(a1)
 		bclr	#3,obStatus(a0)
+		bclr	#4,obStatus(a0)		;tails
 		bclr	d6,obStatus(a0)
 		bra.w	loc_BFE6
 ; ===========================================================================
@@ -235,16 +241,22 @@ locret_C184:
 		rts
 ; ===========================================================================
 
-loc_C186:
+loc_C186:		;start of solid code?
+		move.b	obStatus(a0),d0
+		andi.b	#standing_mask,d0
+		bne.w	loc_C1A4
+		;bra.w	loc_C218
+
+
 		move.b	obSolid(a0),d0
 		beq.w	loc_C218
 		subq.b	#2,d0
 		bne.s	loc_C1AA
-		lea	(v_player).w,a1	;bandaid
-		moveq	#p1_standing_bit,d6
-		bsr.w	ExitPlatform
-		btst	d6,obStatus(a0)
-		bne.s	loc_C1A4
+		;lea	(v_player).w,a1	;bandaid
+		;moveq	#p1_standing_bit,d6
+		;bsr.w	ExitPlatform
+		;btst	d6,obStatus(a0)
+		;bne.s	loc_C1A4
 		;btst	#3,obStatus(a1)
 		;bne.s	loc_C1A4
 		clr.b	obSolid(a0)
@@ -252,10 +264,11 @@ loc_C186:
 ; ===========================================================================
 
 loc_C1A4:
-		move.w	d4,d2
-		lea	(v_player).w,a1	;bandaid
-		moveq	#p1_standing_bit,d6
-		bra.w	MvSonicOnPtfm
+		;move.w	d4,d2
+		;lea	(v_player).w,a1	;bandaid
+		;moveq	#p1_standing_bit,d6
+		bra.w	SolidObject
+		;bra.w	MvSonicOnPtfm
 ; ===========================================================================
 
 loc_C1AA:
@@ -298,10 +311,16 @@ loc_C1F2:
 loc_C218:
 	lea	(v_player).w,a1		;bandaid
 	moveq	#p1_standing_bit,d6
+	movem.l	d1-d4,-(sp)	; Backup input registers.
+	bsr.s	.skiptails
+	movem.l	(sp)+,d1-d4	; Restore input registers.
+	lea	(v_player2).w,a1		;bandaid
+	moveq	#p2_standing_bit,d6
+.skiptails
 		bsr.w	Solid_ChkEnter
-		btst	d6,obStatus(a0)		;check for new standing state
-		beq.s	.notonplatform		;if not, branch
-		move.b	#2,obSolid(a0)		;replicate old behavior for this object
+		;btst	d6,obStatus(a0)		;check for new standing state
+		;beq.s	.notonplatform		;if not, branch
+		;move.b	#2,obSolid(a0)		;replicate old behavior for this object
 .notonplatform:
 		tst.w	d4
 		beq.w	locret_C2E4
@@ -332,7 +351,7 @@ loc_C230:
 
 loc_C268:
 		btst	#0,obStatus(a1)
-		beq.s	locret_C2E4
+		beq.w	locret_C2E4
 		move.w	d0,-(sp)
 		moveq	#0,d3
 		move.b	obActWid(a0),d3
@@ -346,7 +365,18 @@ loc_C268:
 		move.w	#-$40,d1
 
 loc_C294:
+		btst	#5,obStatus(a0)
+		beq.s	.tails
 		lea	(v_player).w,a1
+		bsr.s	.push
+.tails		
+		btst	#6,obStatus(a0)
+		beq.w	locret_C2E4
+		lea	(v_player2).w,a1
+		bsr.s	.push
+		rts
+
+.push:
 		add.w	d0,obX(a1)
 		move.w	d1,obInertia(a1)
 		move.w	#0,obVelX(a1)
