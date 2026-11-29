@@ -48,7 +48,7 @@ No spindash dust
 
 Sonic and Tails' modes can be intertwined (speeds are shared, both can be invincible, etc.)
 
-Tails can't interact with some objects as the second player (eggman in FZ, MZ push block, MZ grassy platforms, most spikes, upside down SLZ staircases, wind tunnels, waterfalls, fans, conveyer belts, etc)
+Tails can't interact with some objects as the second player (MZ grassy platforms, wind tunnels, waterfalls, fans, conveyer belts, etc)
 
 the swing is more prone to dropping Sonic if standing at the edges
 
