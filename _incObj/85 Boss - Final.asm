@@ -174,7 +174,16 @@ loc_19F2E:
 		move.w	obX(a0),d4
 		lea	(v_player).w,a1
 		moveq	#p1_standing_bit,d6
+		movem.l	d1-d4,-(sp)
 		jsr	(SolidObject_SingleCharacter).l
+		tst.w	d4
+		ble.s	.tails
+		bsr.s	loc_19F50
+.tails:
+		movem.l	(sp)+,d1-d4
+		lea	(v_player2).w,a1
+		moveq	#p2_standing_bit,d6
+		jsr	SolidObject_Always_SingleCharacter
 		tst.w	d4
 		bgt.s	loc_19F50
 
@@ -186,16 +195,18 @@ loc_19F48:
 
 loc_19F50:
 		addq.w	#7,(v_random).w
-		cmpi.b	#id_Roll,(v_player+obAnim).w
+		cmpi.b	#id_Roll,obAnim(a1)
 		beq.s	.validhit
-		cmpi.b	#id_Glide,(v_player+obAnim).w	;is gliding?
+		cmpi.b	#id_KnucklesPlayer,obID(a1)	; is the character Knuckles?
+		bne.s	loc_19F48		; if not, ignore gliding
+		cmpi.b	#id_Glide,obAnim(a1)	;is gliding?
 		beq.s	.validhitwhilegliding		;if yes, hit
 		bra.s	loc_19F48			;otherwise don't hit
 	.validhitwhilegliding:
 		move.b	#2,(f_doublejump).w ;clear thing for go on wall
-		move.b	#id_FallFromGlide,(v_player+obAnim).w	;falling anim
-		move.b	#$13,(v_player+obHeight)	;standing heights and width
-		move.b	#9,(v_player+obWidth)
+		move.b	#id_FallFromGlide,obAnim(a1)	;falling anim
+		move.b	#$13,obHeight(a1)	;standing heights and width
+		move.b	#9,obWidth(a1)
 	.validhit:
 		move.w	#$300,d0
 		btst	#0,obStatus(a0)
@@ -203,7 +214,7 @@ loc_19F50:
 		neg.w	d0
 
 loc_19F6A:
-		move.w	d0,(v_player+obVelX).w
+		move.w	d0,obVelX(a1)		;change from hardset (v_player+thing).w and now is a1 which can also be v_player2
 		tst.b	objoff_35(a0)
 		bne.s	loc_19F88
 		tst.b	obColProp(a0)	;is the boss hits at 0?
