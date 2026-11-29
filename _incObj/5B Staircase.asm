@@ -95,6 +95,9 @@ Stair_Solid:	; Routine 4
 		lea	(v_player2).w,a1
 		moveq	#p2_standing_bit,d6
 		bsr.w	SolidObject_Always_SingleCharacter
+		tst.b	d4
+		bpl.s	loc_10F92
+		move.b	d4,objoff_36(a2)
 
 loc_10F92:
 		btst	#p1_standing_bit,obStatus(a0)

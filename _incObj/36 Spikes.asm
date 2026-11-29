@@ -55,20 +55,25 @@ Spik_SideWays:
 		move.w	d2,d3
 		addq.w	#1,d3
 		move.w	obX(a0),d4
-		lea	(v_player).w,a1
+		lea	(v_player).w,a1			;collision stuff for player 1
 		moveq	#p1_standing_bit,d6
 		movem.l	d1-d4,-(sp)
 		bsr.w	SolidObject_Always_SingleCharacter
-		btst	#3,obStatus(a0)
-		bne.w	.tails
-		cmpi.w	#1,d4
-		bne.s	.tails
-		bsr.s	Spik_Hurt
+		btst	#3,obStatus(a0)			;sonic touching object flag?	
+		bne.w	.tails				;if not, go to tails
+		cmpi.w	#1,d4				;sonic touch the side?
+		bne.s	.tails				;if not, go to tails
+		bsr.s	Spik_Hurt			;otherwise sonic may hurt
 .tails:
 		movem.l	(sp)+,d1-d4
-		lea	(v_player2).w,a1
-		moveq	#4,d6
+		lea	(v_player2).w,a1		;collision stuff for player 2
+		moveq	#p2_standing_bit,d6
 		bsr.w	SolidObject_Always_SingleCharacter
+		btst	#4,obStatus(a0)			;tails touching object flag?
+		bne.w	Spik_Display			;if not, go to display
+		cmpi.w	#1,d4				;tails touch the side?
+		bne.w	Spik_Display			;if not, display
+		bsr.s	Spik_Hurt			;otherwise tails may hurt
 		bra.w	Spik_Display
 ; ===========================================================================
 
@@ -81,53 +86,64 @@ Spik_Upright:
 		move.w	#$10,d2
 		move.w	#$11,d3
 		move.w	obX(a0),d4
-		lea	(v_player).w,a1
+		lea	(v_player).w,a1			;collision stuff for player 1
 		moveq	#p1_standing_bit,d6
 		movem.l	d1-d4,-(sp)
 		bsr.w	SolidObject_SingleCharacter
-		btst	#3,obStatus(a0)
-		beq.s	.sonicnospikehurt
-		bsr.s	Spik_Hurt
+		btst	#3,obStatus(a0)			;sonic touching object flag?
+		beq.s	.sonicnospikehurt		;if not, do d4 check
+		bsr.s	Spik_Hurt			;otherwise hurt sonic, then go to tails
+		bra.s	.tails
 .sonicnospikehurt:
-		tst.w	d4
-		bpl.s	.tails
-		bsr.s	Spik_Hurt
+		tst.w	d4				;touch the top/bottom?
+		bpl.s	.tails				;if not, go to tails
+		bsr.s	Spik_Hurt			;otherwise hurt sonic
 .tails:
 		movem.l	(sp)+,d1-d4
-		lea	(v_player2).w,a1
-		moveq	#p2_standing_bit,d6
+		lea	(v_player2).w,a1		;collision stuff for player 2
+		moveq	#p2_standing_bit,d6		
 		bsr.w	SolidObject_SingleCharacter
-		btst	#4,obStatus(a0)
-		beq.s	Spik_Display
+		btst	#4,obStatus(a0)			;tails touching object flag?
+		beq.s	.tailsnospikehurt		;if not, do d4 check
+		bsr.s	Spik_Hurt			;otherwise hurt tails, then display
+		bra.w	Spik_Display
+.tailsnospikehurt:
+		tst.w	d4				;touch the top/bottom?
+		bpl.w	Spik_Display			;if not, display
+							;otherwise hurt tails
+
 		;continue to Spik_Hurt
 
 Spik_Hurt:
 		tst.b	(v_invinc).w	; is Sonic invincible?
 		bne.s	Spik_Display	; if yes, branch
-		btst	#4,obStatus(a0)		;added
-		bne.s	.checktailsflashtime
+		;btst	#4,obStatus(a0)		;was added, commented out new code is likely gone intentionally
+		;bne.s	.checktailsflashtime
 	if FixBugs
 		; (Proper) Spike Bug Fix
 		; https://info.sonicretro.org/SCHG_How-to:Change_Spike_behavior_in_Sonic_1
-		tst.w	(v_player+flashtime).w	; is Sonic invulnerable?
+		;tst.w	(v_player+flashtime).w	; is Sonic invulnerable?
+		tst.w	flashtime(a1)	; is Sonic invulnerable? a1 could be tails
 		bne.s	Spik_Display		; if yes, branch
-		bra.s	.afterflashtime		;added
-.checktailsflashtime:
-		tst.w	(v_player2+flashtime).w	; is Tails invulnerable?
-		bne.s	Spik_Display		; if yes, branch
+;		bra.s	.afterflashtime		;added
+;.checktailsflashtime:
+;		tst.w	(v_player2+flashtime).w	; is Tails invulnerable?
+;		bne.s	Spik_Display		; if yes, branch
 	endif
 .afterflashtime:
 		move.l	a0,-(sp)
 		movea.l	a0,a2
-		btst	#4,obStatus(a0)
-		bne.s	.tailshit
-		lea	(v_player).w,a0
-		bra.s	.after
-.tailshit:
-		lea	(v_player2).w,a0
-.after:
-		cmpi.b	#4,obRoutine(a0)
-		bhs.s	loc_CF20
+		;btst	#4,obStatus(a0)
+		;bne.s	.tailshit
+		;lea	(v_player).w,a0
+		;bra.s	.after
+;.tailshit:
+;		lea	(v_player2).w,a0
+;.after:
+		lea	(a1),a0			;move current player to a0
+
+		cmpi.b	#4,obRoutine(a0)	;sonic in normal routines?
+		bhs.s	loc_CF20		;if not, likely already hurt, branch
 
 	if Revision<>2|FixBugs
 		move.l	obY(a0),d3
