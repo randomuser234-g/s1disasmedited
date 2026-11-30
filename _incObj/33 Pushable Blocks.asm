@@ -317,7 +317,11 @@ loc_C218:
 	lea	(v_player2).w,a1		;bandaid
 	moveq	#p2_standing_bit,d6
 .skiptails
+		
 		bsr.w	Solid_ChkEnter
+		;btst	#1,obStatus(a1)		;is Sonic/Tails in the air?
+		;bne.w	locret_C2E4		;if yes, don't move the block
+
 		;btst	d6,obStatus(a0)		;check for new standing state
 		;beq.s	.notonplatform		;if not, branch
 		;move.b	#2,obSolid(a0)		;replicate old behavior for this object
@@ -359,27 +363,32 @@ loc_C268:
 		jsr	(ObjHitWallLeft).l
 		move.w	(sp)+,d0
 		tst.w	d1
-		bmi.s	locret_C2E4
+		bmi.w	locret_C2E4
 		subi.l	#$10000,obX(a0)
 		moveq	#-1,d0
 		move.w	#-$40,d1
 
 loc_C294:
-		btst	#5,obStatus(a0)
-		beq.s	.tails
-		lea	(v_player).w,a1
-		bsr.s	.push
+		btst	#5,obStatus(a0)		;is Sonic pushing on the ground?
+		beq.s	.tails			;if not, check for tails
+		lea	(v_player).w,a1		;get player 1
+		bsr.s	.push			;pushing code
 .tails		
-		btst	#6,obStatus(a0)
-		beq.w	locret_C2E4
+		btst	#6,obStatus(a0)		;is Tails pushing on the ground?
+		beq.w	.chknopush		;if not, check if nobody is pushing
 		lea	(v_player2).w,a1
 		bsr.s	.push
 		rts
+.chknopush:
+		btst	#5,obStatus(a0)		;had Sonic pushed?
+		beq.s	.pushnoplayers		;if no one is pushing, push without the extra player logic
+		rts				;if Sonic has pushed already, end in case of bugs
 
 .push:
 		add.w	d0,obX(a1)
 		move.w	d1,obInertia(a1)
 		move.w	#0,obVelX(a1)
+.pushnoplayers:
 		move.w	d0,-(sp)
 		move.w	#sfx_Push,d0
 		jsr	(QueueSound2).l	 ; play pushing sound
