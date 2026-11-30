@@ -46,8 +46,17 @@ LGrass_Main:	; Routine 0
 
 LGrass_Action:	; Routine 2
 		bsr.w	LGrass_Types
-	lea	(v_player).w,a1
-	moveq	#p1_standing_bit,d6
+		lea	(v_player).w,a1		;first player 1
+		moveq	#p1_standing_bit,d6
+		movem.l	d1-d4,-(sp)
+		bsr.s	.skiptails	;run collision code only with p1
+	.tails:
+		movem.l	(sp)+,d1-d4		;then collision with p2
+		lea	(v_player2).w,a1
+		moveq	#p2_standing_bit,d6
+		bsr.s	.skiptails		;run collision
+		bra.s	LGrass_Display				;now run display stuff only once
+.skiptails:
 		btst	d6,obStatus(a0)
 		beq.s	LGrass_Solid
 		moveq	#0,d1
@@ -57,7 +66,8 @@ LGrass_Action:	; Routine 2
 		btst	#3,obStatus(a1)
 		bne.w	LGrass_Slope
 		bclr	d6,obStatus(a0)
-		bra.s	LGrass_Display
+		rts
+		;bra.s	LGrass_Display				;added rts to prevent display too often
 ; ===========================================================================
 
 LGrass_Slope:
@@ -66,10 +76,9 @@ LGrass_Slope:
 		addi.w	#$B,d1
 		movea.l	objoff_30(a0),a2
 		move.w	obX(a0),d2
-		lea	(v_player).w,a1
-		moveq	#p1_standing_bit,d6
 		bsr.w	SlopeObject2_SkipPlayer
-		bra.s	LGrass_Display
+		rts						;added rts to prevent display too often
+		;bra.s	LGrass_Display
 ; ===========================================================================
 
 LGrass_Solid:
@@ -83,9 +92,9 @@ LGrass_Solid:
 
 loc_AF8E:
 		movea.l	objoff_30(a0),a2
-		lea	(v_player).w,a1
-		moveq	#p1_standing_bit,d6
 		bsr.w	SolidObject2F_SingleCharacter
+		rts						;added rts to prevent display too often
+
 
 LGrass_Display:
 	if FixBugs=0
@@ -156,8 +165,10 @@ loc_AFF2:
 
 LGrass_Type05:
 		move.b	objoff_34(a0),d0
-		btst	#3,obStatus(a0)
-		bne.s	loc_B010
+		btst	#3,obStatus(a0)			;sonic stand on it?
+		bne.s	loc_B010			;if yes, light platform on fire
+		btst	#4,obStatus(a0)			;tails stand on it?
+		bne.s	loc_B010			;if yes, light platform on fire
 		subq.b	#2,d0
 		bcc.s	loc_B01C
 		moveq	#0,d0
