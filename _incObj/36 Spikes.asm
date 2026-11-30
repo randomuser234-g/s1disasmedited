@@ -73,8 +73,7 @@ Spik_SideWays:
 		bne.w	Spik_Display			;if not, go to display
 		cmpi.w	#1,d4				;tails touch the side?
 		bne.w	Spik_Display			;if not, display
-		bsr.s	Spik_Hurt			;otherwise tails may hurt
-		bra.w	Spik_Display
+		bra.s	Spik_Hurt			;otherwise tails may hurt
 ; ===========================================================================
 
 ; Spikes types $0x, $2x, $3x and $4x face up or down
@@ -105,8 +104,7 @@ Spik_Upright:
 		bsr.w	SolidObject_SingleCharacter
 		btst	#4,obStatus(a0)			;tails touching object flag?
 		beq.s	.tailsnospikehurt		;if not, do d4 check
-		bsr.s	Spik_Hurt			;otherwise hurt tails, then display
-		bra.w	Spik_Display
+		bra.s	Spik_Hurt			;otherwise hurt tails, then display
 .tailsnospikehurt:
 		tst.w	d4				;touch the top/bottom?
 		bpl.w	Spik_Display			;if not, display
@@ -170,9 +168,9 @@ loc_CF20:
 		movea.l	(sp)+,a0
 
 Spik_Display:
-		bsr.w	DisplaySprite
-		out_of_range.w	DeleteObject,spik_origX(a0)
-		rts
+		out_of_range.w	DeleteObject,spik_origX(a0)			;flip order of code
+		bra.w	DisplaySprite						;change from bsr.w
+		;rts								;prevent display-after-free
 ; ===========================================================================
 
 Spik_Type0x:
