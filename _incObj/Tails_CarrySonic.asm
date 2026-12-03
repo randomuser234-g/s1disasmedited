@@ -76,7 +76,7 @@ Tails_CarrySonic:
 	move.b	#id_HangFromTails,obAnim(a1)
 	move.b	#1,(f_tailscarrysonic).w
 	move.b	#0,(v_tailscpujump).w
-	btst	#bitDn,(v_jpadhold2).w ; is down being pressed?
+	btst	#bitDn,(v_jpadpress2).w ; is down being pressed?
 	beq.s	.end	; if not, branch
 ;bug forgot to put obAnim and it moved object 2 "tails" into p1 turning sonic into tails
 	move.b	#id_Roll,obAnim(a1) ; use "jumping" animation
