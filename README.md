@@ -48,7 +48,9 @@ No spindash dust
 
 Sonic and Tails' modes can be intertwined (speeds are shared, both can be invincible, etc.)
 
-Tails can't interact with some objects as the second player (wind tunnels, waterfalls, fans, conveyer belts, some SBZ gimmicks, etc)
+Tails can't interact with some objects as the second player, and a few that are interactable have issues (some SBZ gimmicks, LZ screen wrap, etc)
+
+Objects with partial function (Sonic & Tails share heights on bridge, some items Tails can't trigger, LZ bars are grabbed too early)
 
 the swing is more prone to dropping Sonic if standing at the edges
 
