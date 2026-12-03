@@ -122,7 +122,7 @@ Tails_Control:	; Routine 2
 		bsr.w	Tails_Water
 		move.b	(v_anglebuffer).w,angleright(a0)
 		move.b	(v_anglebuffer2).w,angleleft(a0)
-		tst.b	(f_wtunnelmode).w
+		tst.b	(f_wtunnelmodep2).w
 		beq.s	.nowindtunnel
 		tst.b	obAnim(a0)
 		bne.s	.nowindtunnel
@@ -896,7 +896,7 @@ Tails_Move:
 		move.w	(v_sonspeedmax).w,d6
 		move.w	(v_sonspeedacc).w,d5
 		move.w	(v_sonspeeddec).w,d4
-		tst.b	(f_slidemode).w
+		tst.b	(f_slidemodep2).w		;changed from f_slidemode
 		bne.w	loc_12FEEDup
 		tst.w	locktime(a0)	; is Sonic's D-Pad input temporarily locked?
 		bne.w	Tails_ResetScr	; if yes, ignore D-Pad input
@@ -1201,7 +1201,7 @@ Tails_RollSpeed:
 		moveq	#6,d5	; natural roll deceleration = 1/2 normal acceleration
 		move.w	(v_sonspeeddec).w,d4
 		asr.w	#2,d4
-		tst.b	(f_slidemode).w
+		tst.b	(f_slidemodep2).w		;changed from f_slidemode
 		bne.w	loc_131CCDup
 		tst.w	locktime(a0)	; is Sonic's D-Pad input temporarily locked?
 		bne.s	.notright	; if yes, ignore D-Pad input
@@ -1481,7 +1481,7 @@ Tails_LevelBound:
 
 
 Tails_Roll:
-		tst.b	(f_slidemode).w
+		tst.b	(f_slidemodep2).w		;changed from f_slidemode
 		bne.s	.noroll
 		move.b	(v_jpadhold2p2).w,d0
 		andi.b	#btnL+btnR,d0	; is left/right being pressed?

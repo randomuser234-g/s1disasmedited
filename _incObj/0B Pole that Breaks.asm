@@ -30,8 +30,18 @@ Pole_Main:	; Routine 0
 		move.w	d0,pole_time(a0) ; set breakage time
 
 Pole_Action:	; Routine 2
-		tst.b	pole_grabbed(a0) ; has pole already been grabbed?
-		beq.s	.grab		; if not, branch
+		btst	#1,pole_grabbed(a0) ; has pole already been grabbed?		;was tst.b
+		beq.s	.tailsgrab		; if not, branch
+		lea	(v_player).w,a1		;player 1 grabbed pole, here are inputs
+		move.b	(v_jpadhold2).w,d1
+		bsr.s	.grabbed
+.tailsgrab:
+		btst	#2,pole_grabbed(a0) ; has pole already been grabbed?
+		beq.w	.grab		; if not, branch
+		lea	(v_player2).w,a1		;player 2 grabbed pole
+		move.b	(v_jpadhold2p2).w,d1		;logical input here
+		clr.b	(v_tailscpujump).w		;clear jumping flag so he doesn't break the pole
+.grabbed:
 		tst.w	pole_time(a0)
 		beq.s	.moveup
 		subq.w	#1,pole_time(a0) ; decrement time until break
@@ -41,10 +51,10 @@ Pole_Action:	; Routine 2
 ; ===========================================================================
 
 .moveup:
-		lea	(v_player).w,a1
+		;lea	(v_player).w,a1
 		move.w	obY(a0),d0
 		subi.w	#$18,d0
-		btst	#bitUp,(v_jpadhold1).w ; is "up" pressed?
+		btst	#bitUp,d1			;(v_jpadhold1).w ; is "up" pressed?
 		beq.s	.movedown	; if not, branch
 		subq.w	#1,obY(a1)	; move Sonic up
 		cmp.w	obY(a1),d0
@@ -53,7 +63,7 @@ Pole_Action:	; Routine 2
 
 .movedown:
 		addi.w	#$24,d0
-		btst	#bitDn,(v_jpadhold1).w ; is "down" pressed?
+		btst	#bitDn,d1				;(v_jpadhold1).w ; is "down" pressed?
 		beq.s	.letgo		; if not, branch
 		addq.w	#1,obY(a1)	; move Sonic down
 		cmp.w	obY(a1),d0
@@ -61,27 +71,58 @@ Pole_Action:	; Routine 2
 		move.w	d0,obY(a1)
 
 .letgo:
-		move.b	(v_jpadpress2).w,d0
-		andi.w	#btnABC,d0	; is A/B/C pressed?
-		beq.s	Pole_Display	; if not, branch
+		;move.b	(v_jpadpress2).w,d0
+		andi.w	#btnABC,d1			;d0	; is A/B/C pressed?
+		beq.w	Pole_Display	; if not, branch
 
 .release:
 		clr.b	obColType(a0)
 		addq.b	#2,obRoutine(a0) ; goto Pole_Display next
+		;clr.b	(f_playerctrl).w
+		;clr.b	(f_wtunnelallow).w
+		btst	#1,pole_grabbed(a0) ; has pole already been grabbed by Sonic?
+		beq.w	.tailschkgrab		; if not, check for tails
+		bsr.s	.sonicfell		;drop sonic off the pole
+.tailschkgrab:
+		btst	#2,pole_grabbed(a0) ; has pole already been grabbed by Tails?
+		beq.w	.afterfell		; if not, branch
+.tailsfell:						;drop tails
+		clr.b	(f_playerctrl2).w
+		bclr	#2,(f_wtunnelallow).w ; enable wind tunnel for tails
+		bclr	#2,pole_grabbed(a0) ; begin countdown to breakage
+		bra.s	.afterfell
+.sonicfell:
 		clr.b	(f_playerctrl).w
-		clr.b	(f_wtunnelallow).w
-		clr.b	pole_grabbed(a0)
-		bra.s	Pole_Display
+		bclr	#1,(f_wtunnelallow).w ; enable wind tunnel for Sonic
+		bclr	#1,pole_grabbed(a0) ; begin countdown to breakage
+		rts
+.afterfell:
+		;clr.b	pole_grabbed(a0)
+		bra.w	Pole_Display
 ; ===========================================================================
 
 .grab:
-		tst.b	obColProp(a0)	; has Sonic touched the pole?
-		beq.s	Pole_Display	; if not, branch
-		lea	(v_player).w,a1
-		move.w	obX(a0),d0
-		addi.w	#$14,d0
-		cmp.w	obX(a1),d0
-		bhs.s	Pole_Display
+		tst.b	obColProp(a0)	; has anyone touched the pole?
+		beq.w	Pole_Display	; if not, branch
+	lea	(v_player).w,a1 ; a1=character
+	bclr	#0,obColProp(a0)	;has Sonic touched the pole?
+	beq.s	.player2hit		;if not, check for Tails
+	clr.b	(f_tailscarrysonic).w	;stop carrying sonic right now
+	bsr.s	.chkgrabpole		;otherwise, Sonic gets the pole, then check for Tails
+.player2hit:
+	lea	(v_player2).w,a1 ; a1=character
+	bclr	#1,obColProp(a0)	;has Tails touched the pole?
+	beq.w	.noonehit		;if not, assume noone valid hit it, clear collision then display
+	bsr.s	.chkgrabpole		;otherwise, Tails hit it
+.noonehit:
+		clr.b	obColProp(a0)
+		bra.s	Pole_Display
+.chkgrabpole:
+		;move.w	obX(a0),d0			;remove this collision check
+		;addi.w	#$14,d0				;originally used to make sure sonic is further to the right
+		;cmp.w	obX(a1),d0			;of the pole, but causes issue with tails, no one grabs
+		;bhs.s	Pole_Display			;remove
+
 		clr.b	obColProp(a0)
 		cmpi.b	#4,obRoutine(a1)
 		bhs.s	Pole_Display
@@ -90,11 +131,25 @@ Pole_Action:	; Routine 2
 		move.w	obX(a0),d0
 		addi.w	#$14,d0
 		move.w	d0,obX(a1)
+
 		bclr	#0,obStatus(a1)
 		move.b	#id_Hang,obAnim(a1) ; set Sonic's animation to "hanging" ($11)
+
+		cmpa.w	#v_player,a1	; is the character player 1?		;added
+		beq.s	.soniclockctrl			;if yes, branch
+.tailslockctrl:
+		move.b	#1,(f_playerctrl2).w ; lock controls
+		bset	#2,(f_wtunnelallow).w ; disable wind tunnel for tails
+		bset	#2,pole_grabbed(a0) ; begin countdown to breakage
+		clr.b	(v_tailscpujump).w		;clear jumping flag so he doesn't break the pole
+		bra.s	Pole_Display
+.soniclockctrl:
 		move.b	#1,(f_playerctrl).w ; lock controls
-		move.b	#1,(f_wtunnelallow).w ; disable wind tunnel
-		move.b	#1,pole_grabbed(a0) ; begin countdown to breakage
+
+		;move.b	#1,(f_wtunnelallow).w ; disable wind tunnel		;old
+
+		bset	#1,(f_wtunnelallow).w ; disable wind tunnel
+		bset	#1,pole_grabbed(a0) ; begin countdown to breakage
 
 Pole_Display:	; Routine 4
 		bra.w	RememberState

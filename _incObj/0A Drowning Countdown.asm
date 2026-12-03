@@ -73,7 +73,10 @@ Drown_ChkWater:	; Routine 4
 
 .wobble:
 		tst.b	(f_wtunnelmode).w ; is Sonic in a water tunnel?
+		;bne.s	.intunnel	; if yes, branch
+		;tst.b	(f_wtunnelmodep2).w ; is Tails in a water tunnel?
 		beq.s	.notunnel	; if not, branch
+;.intunnel:
 		addq.w	#4,drown_origX(a0)
 
 .notunnel:
