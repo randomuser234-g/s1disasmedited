@@ -279,10 +279,23 @@ DynWater_SBZ3:
 
 
 LZWindTunnels:
+
 		cmpi.b	#id_LZ,(v_zone).w ; check if level is LZ
 		bne.w	.end	; if not, branch
 		tst.w	(v_debuguse).w	; is debug mode being used?
 		bne.w	.quit	; if yes, branch
+
+
+		lea	(v_player).w,a1
+		moveq	#1,d5
+		movem.l	d1-d4,-(sp)				;back up data
+		bsr.s	.chkzone				;run for sonic
+		movem.l	(sp)+,d1-d4				;restore data
+		moveq	#2,d5
+		lea	(v_player2).w,a1			;then handle tails p2
+.chkzone:
+
+
 		lea	(LZWind_Data+8).l,a2
 		moveq	#0,d0
 		move.b	(v_act).w,d0	; get act number
@@ -295,11 +308,7 @@ LZWindTunnels:
 		subq.w	#8,a2		; use different data for act 1
 
 .notact1:
-		lea	(v_player).w,a1
-		movem.l	d1-d4,-(sp)				;back up data
-		bsr.s	.chksonic				;run for sonic
-		movem.l	(sp)+,d1-d4				;restore data
-		lea	(v_player2).w,a1			;then handle tails p2
+
 .chksonic:
 		move.w	obX(a1),d0
 		cmp.w	(a2),d0
@@ -326,17 +335,8 @@ LZWindTunnels:
 		jsr	(QueueSound2).l	; play rushing water sound (only every $40 frames)
 
 .skipsound:
-		;tst.b	(f_wtunnelallow).w ; are wind tunnels disabled?
-		;bne.w	.quit	; if yes, branch
-		cmpa.w	#v_player,a1		;are you p1?
-		bne.s	.tailsallowtunnel			;if not, p2
-		btst	#1,(f_wtunnelallow).w ; are wind tunnels disabled for Sonic?
+		btst	d5,(f_wtunnelallow).w ; are wind tunnels disabled for Sonic?
 		bne.w	.quit	; if yes, branch
-		bra.s	.allowtunnel
-.tailsallowtunnel:
-		btst	#2,(f_wtunnelallow).w ; are wind tunnels disabled for Tails?
-		bne.w	.quit	; if yes, branch
-
 .allowtunnel:
 		cmpi.b	#4,obRoutine(a1) ; is Sonic hurt/dying?
 		bhs.w	.clrquit	; if yes, branch
