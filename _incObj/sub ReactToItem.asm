@@ -453,7 +453,7 @@ React_Special:
 		cmpi.b	#$17,d1		; is collision type $D7 ?
 		beq.s	.D7orE1		; if yes, branch
 		cmpi.b	#$21,d1		; is collision type $E1 ?
-		beq.s	.E1		; if yes, branch		;used to call .D7orE1, labyrinth poles use E1 so vanilla behavior
+		beq.s	.D7orE1		; if yes, branch		;used to call .E1, use E1 only if vanilla behaviour
 		rts
 ; ===========================================================================
 
