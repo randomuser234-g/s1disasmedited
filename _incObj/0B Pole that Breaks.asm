@@ -77,7 +77,8 @@ Pole_Action:	; Routine 2
 
 .release:
 		clr.b	obColType(a0)
-		addq.b	#2,obRoutine(a0) ; goto Pole_Display next
+		;addq.b	#2,obRoutine(a0) ; goto Pole_Display next
+		move.b	#4,obRoutine(a0) ; goto Pole_Display next
 		;clr.b	(f_playerctrl).w
 		;clr.b	(f_wtunnelallow).w
 		btst	#1,pole_grabbed(a0) ; has pole already been grabbed by Sonic?

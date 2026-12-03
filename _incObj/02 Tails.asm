@@ -307,6 +307,8 @@ return_1BB88:
 ; ---------------------------------------------------------------------------
 ; loc_1BB8A:
 TailsCPU_Flying:
+		clr.b	(f_wtunnelmodep2).w ; disable tunnel for P2
+
 	btst	#7,obRender(a0)
 	bne.s	TailsCPU_FlyingOnscreen
 	addq.w	#1,(v_tailsrespawn).w
