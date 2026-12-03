@@ -37,6 +37,10 @@ Fan_Delay:	; Routine 2
 		tst.b	fan_switch(a0)	; is fan switched on?
 		bne.w	.chkdel		; if not, branch
 		lea	(v_player).w,a1
+		bsr.s	.blowsonic
+		lea	(v_player2).w,a1
+.blowsonic:
+
 		move.w	obX(a1),d0
 		sub.w	obX(a0),d0
 		btst	#0,obStatus(a0)	; is fan facing right?
@@ -94,6 +98,5 @@ Fan_Delay:	; Routine 2
 		move.b	d0,obFrame(a0)
 
 .chkdel:
-		bsr.w	DisplaySprite
 		out_of_range.w	DeleteObject
-		rts
+		bra.w	DisplaySprite

@@ -31,7 +31,10 @@ Conv_Main:	; Routine 0
 		move.w	d1,conv_speed(a0) ; set belt speed
 
 Conv_Action:	; Routine 2
-		bsr.s	.movesonic
+		lea	(v_player).w,a1		;set player 1	
+		bsr.s	.movesonic		;move sonic	
+		lea	(v_player2).w,a1	;set player 2
+		bsr.s	.movesonic		;move tails
 		out_of_range.s	.delete
 		rts
 
@@ -44,7 +47,7 @@ Conv_Action:	; Routine 2
 		move.b	conv_width(a0),d2
 		move.w	d2,d3
 		add.w	d3,d3
-		lea	(v_player).w,a1
+		;original placement of v_player
 		move.w	obX(a1),d0
 		sub.w	obX(a0),d0
 		add.w	d2,d0
