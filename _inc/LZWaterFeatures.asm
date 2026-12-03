@@ -287,12 +287,12 @@ LZWindTunnels:
 
 
 		lea	(v_player).w,a1
-		moveq	#1,d5
-		movem.l	d1-d4,-(sp)				;back up data
+		moveq	#1,d5					;bit for player 1 wtunnelallow
+		tst.b	(v_player2+obID).w			;does any player 2 exist?
+		beq.w	.chkzone					;if not, branch	;fix for issue? where sonic is stuck in walking pose
 		bsr.s	.chkzone				;run for sonic
-		movem.l	(sp)+,d1-d4				;restore data
-		moveq	#2,d5
 		lea	(v_player2).w,a1			;then handle tails p2
+		moveq	#2,d5					;bit for player 2 wtunnelallow
 .chkzone:
 
 
@@ -372,6 +372,7 @@ LZWindTunnels:
 		move.w	#0,obVelY(a1)
 		move.b	#id_Float2,obAnim(a1)	; use floating animation
 		bset	#1,obStatus(a1)
+
 		cmpi.b	#id_TailsPlayer,obID(a1)	; is the character tails?		;added
 		beq.s	.tailschkup			;if yes, branch
 		btst	#bitUp,(v_jpadhold2).w ; is up pressed?
@@ -382,7 +383,7 @@ LZWindTunnels:
 		btst	#bitDn,(v_jpadhold2).w ; is down being pressed?
 		beq.s	.end		; if not, branch
 		addq.w	#1,obY(a1)	; move Sonic down on pole
-		bra.s	.end
+		rts
 			;tails movement added
 .tailschkup:
 		btst	#bitUp,(v_jpadhold2p2).w ; is up pressed?
@@ -444,9 +445,9 @@ LZWaterSlides:
 		bne.s	locret_3F7A	; if not, branch
 
 		lea	(v_player).w,a1
-		;movem.l	d1-d4,-(sp)				;back up data
+		tst.b	(v_player2+obID).w			;does any player 2 exist?
+		beq.s	.chksonic					;if not, p1 only
 		bsr.s	.chksonic				;run for sonic
-		;movem.l	(sp)+,d1-d4				;restore data
 		lea	(v_player2).w,a1			;then handle tails p2
 .chksonic:
 		btst	#1,obStatus(a1)	; is Sonic jumping?
