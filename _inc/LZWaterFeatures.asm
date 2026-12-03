@@ -296,7 +296,10 @@ LZWindTunnels:
 
 .notact1:
 		lea	(v_player).w,a1
-
+		movem.l	d1-d4,-(sp)				;back up data
+		bsr.s	.chksonic				;run for sonic
+		movem.l	(sp)+,d1-d4				;restore data
+		lea	(v_player2).w,a1			;then handle tails p2
 .chksonic:
 		move.w	obX(a1),d0
 		cmp.w	(a2),d0
@@ -323,12 +326,31 @@ LZWindTunnels:
 		jsr	(QueueSound2).l	; play rushing water sound (only every $40 frames)
 
 .skipsound:
-		tst.b	(f_wtunnelallow).w ; are wind tunnels disabled?
+		;tst.b	(f_wtunnelallow).w ; are wind tunnels disabled?
+		;bne.w	.quit	; if yes, branch
+		cmpa.w	#v_player,a1		;are you p1?
+		bne.s	.tailsallowtunnel			;if not, p2
+		btst	#1,(f_wtunnelallow).w ; are wind tunnels disabled for Sonic?
 		bne.w	.quit	; if yes, branch
+		bra.s	.allowtunnel
+.tailsallowtunnel:
+		btst	#2,(f_wtunnelallow).w ; are wind tunnels disabled for Tails?
+		bne.w	.quit	; if yes, branch
+
+.allowtunnel:
 		cmpi.b	#4,obRoutine(a1) ; is Sonic hurt/dying?
-		bhs.s	.clrquit	; if yes, branch
+		bhs.w	.clrquit	; if yes, branch
+		cmpi.b	#id_TailsPlayer,obID(a1)	; is the character tails?
+		beq.s	.tailsjump				;if yes, branch
 		clr.b	(f_doublejump).w
+		bra.s	.startwtunnel
+.tailsjump:
+		clr.b	(f_doublejumpp2).w			;clear tails doublejump
+		move.b	#1,(f_wtunnelmodep2).w			;tails wind tunnel
+		bra.s	.skipsonicwtunnel
+.startwtunnel:
 		move.b	#1,(f_wtunnelmode).w
+.skipsonicwtunnel:
 	if FixBugs
 		; See above.
 		move.w	d1,d0
@@ -350,6 +372,8 @@ LZWindTunnels:
 		move.w	#0,obVelY(a1)
 		move.b	#id_Float2,obAnim(a1)	; use floating animation
 		bset	#1,obStatus(a1)
+		cmpi.b	#id_TailsPlayer,obID(a1)	; is the character tails?		;added
+		beq.s	.tailschkup			;if yes, branch
 		btst	#bitUp,(v_jpadhold2).w ; is up pressed?
 		beq.s	.down		; if not, branch
 		subq.w	#1,obY(a1)	; move Sonic up on pole
@@ -358,7 +382,17 @@ LZWindTunnels:
 		btst	#bitDn,(v_jpadhold2).w ; is down being pressed?
 		beq.s	.end		; if not, branch
 		addq.w	#1,obY(a1)	; move Sonic down on pole
+		bra.s	.end
+			;tails movement added
+.tailschkup:
+		btst	#bitUp,(v_jpadhold2p2).w ; is up pressed?
+		beq.s	.tailschkdown		; if not, branch
+		subq.w	#1,obY(a1)	; move Tails up on pole
 
+.tailschkdown:
+		btst	#bitDn,(v_jpadhold2p2).w ; is down being pressed?
+		beq.s	.end		; if not, branch
+		addq.w	#1,obY(a1)	; move Tails down on pole
 .end:
 		rts
 ; ===========================================================================
@@ -366,13 +400,24 @@ LZWindTunnels:
 .chknext:
 		addq.w	#8,a2		; use second set of values (act 1 only)
 		dbf	d1,.chksonic	; on act 1, repeat for a second tunnel
+		cmpi.b	#id_TailsPlayer,obID(a1)	; is the character tails?
+		beq.s	.tailschkquit				;if yes, branch
 		tst.b	(f_wtunnelmode).w ; is Sonic still in a tunnel?
 		beq.s	.quit		; if yes, branch
+		bra.s	.quittunnel
+.tailschkquit:
+		tst.b	(f_wtunnelmodep2).w ; is Tails still in a tunnel?
+		beq.s	.quit		; if yes, branch
+.quittunnel:
 		move.b	#id_Walk,obAnim(a1)	; use walking animation
 
 .clrquit:
+		cmpi.b	#id_TailsPlayer,obID(a1)	; is the character tails?
+		beq.s	.tailsclrquit				;if yes, branch
 		clr.b	(f_wtunnelmode).w ; finish tunnel
-
+		bra.s	.quit
+.tailsclrquit:
+		clr.b	(f_wtunnelmodep2).w ; finish tunnel
 .quit:
 		rts
 ; End of function LZWindTunnels
@@ -397,7 +442,13 @@ LZWind_Data:	dc.w $A80, $300, $C10,  $380 ; act 1 values (set 1)
 LZWaterSlides:
 		cmpi.b	#id_LZ,(v_zone).w ; check if level is LZ
 		bne.s	locret_3F7A	; if not, branch
+
 		lea	(v_player).w,a1
+		;movem.l	d1-d4,-(sp)				;back up data
+		bsr.s	.chksonic				;run for sonic
+		;movem.l	(sp)+,d1-d4				;restore data
+		lea	(v_player2).w,a1			;then handle tails p2
+.chksonic:
 		btst	#1,obStatus(a1)	; is Sonic jumping?
 		bne.s	loc_3F6A	; if not, branch
 		move.w	obY(a1),d0
@@ -417,10 +468,21 @@ loc_3F62:
 		beq.s	LZSlide_Move
 
 loc_3F6A:
+		cmpi.b	#id_TailsPlayer,obID(a1)	; is the character tails?
+		beq.s	.tailschkslide			;if yes, branch
+
 		tst.b	(f_slidemode).w
 		beq.s	locret_3F7A
 		move.w	#5,locktime(a1)	; lock D-Pad for 5 frames
 		clr.b	(f_slidemode).w
+		bra.s	locret_3F7A
+
+.tailschkslide:
+
+		tst.b	(f_slidemodep2).w
+		beq.s	locret_3F7A
+		move.w	#5,locktime(a1)	; lock D-Pad for 5 frames
+		clr.b	(f_slidemodep2).w
 
 locret_3F7A:
 		rts
@@ -441,7 +503,13 @@ loc_3F84:
 loc_3F9A:
 		clr.b	obInertia+1(a1)
 		move.b	#id_WaterSlide,obAnim(a1) ; use Sonic's "sliding" animation
+		cmpi.b	#id_TailsPlayer,obID(a1)	; is the character tails?
+		beq.s	.tailssetslide			;if yes, branch
 		move.b	#1,(f_slidemode).w	; set water slide flag
+		bra.s	.watersound
+.tailssetslide:
+		move.b	#1,(f_slidemodep2).w	; set water slide flag
+.watersound:
 		move.b	(v_vbla_byte).w,d0
 		andi.b	#$1F,d0
 		bne.s	locret_3FBE
