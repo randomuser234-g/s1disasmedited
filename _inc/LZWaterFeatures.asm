@@ -287,12 +287,12 @@ LZWindTunnels:
 
 
 		lea	(v_player).w,a1
-		moveq	#1,d5					;bit for player 1 wtunnelallow
+		moveq	#0,d5					;bit for player 1 wtunnelallow
 		tst.b	(v_player2+obID).w			;does any player 2 exist?
 		beq.w	.chkzone					;if not, branch	;fix for issue? where sonic is stuck in walking pose
 		bsr.s	.chkzone				;run for sonic
 		lea	(v_player2).w,a1			;then handle tails p2
-		moveq	#2,d5					;bit for player 2 wtunnelallow
+		moveq	#1,d5					;bit for player 2 wtunnelallow
 .chkzone:
 
 
