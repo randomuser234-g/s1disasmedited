@@ -30,18 +30,17 @@ Pole_Main:	; Routine 0
 		move.w	d0,pole_time(a0) ; set breakage time
 
 Pole_Action:	; Routine 2
-		btst	#1,pole_grabbed(a0) ; has pole already been grabbed?		;was tst.b
-		beq.s	.tailsgrab		; if not, branch
-		lea	(v_player).w,a1		;player 1 grabbed pole, here are inputs
-		move.b	(v_jpadhold2).w,d1
+		lea	(v_player).w,a1		;first check player 1
+		move.w	(v_jpadhold2).w,d1	;here are inputs
+		moveq	#0,d5			;p1 bit
 		bsr.s	.grabbed
 .tailsgrab:
-		btst	#2,pole_grabbed(a0) ; has pole already been grabbed?
-		beq.w	.grab		; if not, branch
-		lea	(v_player2).w,a1		;player 2 grabbed pole
-		move.b	(v_jpadhold2p2).w,d1		;logical input here
-		clr.b	(v_tailscpujump).w		;clear jumping flag so he doesn't break the pole
+		lea	(v_player2).w,a1		;then check player 2
+		move.w	(v_jpadhold2p2).w,d1		;logical input here
+		moveq	#1,d5				;p2 bit
 .grabbed:
+		btst	d5,pole_grabbed(a0) ; has pole already been grabbed?		;was tst.b
+		beq.w	.grab		; if not, branch
 		tst.w	pole_time(a0)
 		beq.s	.moveup
 		subq.w	#1,pole_time(a0) ; decrement time until break
@@ -54,7 +53,8 @@ Pole_Action:	; Routine 2
 		;lea	(v_player).w,a1
 		move.w	obY(a0),d0
 		subi.w	#$18,d0
-		btst	#bitUp,d1			;(v_jpadhold1).w ; is "up" pressed?
+		btst	#bitUp+8,d1			;(v_jpadhold1).w ; is "up" pressed?
+		;add +8 to make hold input?
 		beq.s	.movedown	; if not, branch
 		subq.w	#1,obY(a1)	; move Sonic up
 		cmp.w	obY(a1),d0
@@ -63,7 +63,7 @@ Pole_Action:	; Routine 2
 
 .movedown:
 		addi.w	#$24,d0
-		btst	#bitDn,d1				;(v_jpadhold1).w ; is "down" pressed?
+		btst	#bitDn+8,d1				;(v_jpadhold1).w ; is "down" pressed?
 		beq.s	.letgo		; if not, branch
 		addq.w	#1,obY(a1)	; move Sonic down
 		cmp.w	obY(a1),d0
@@ -81,21 +81,21 @@ Pole_Action:	; Routine 2
 		move.b	#4,obRoutine(a0) ; goto Pole_Display next
 		;clr.b	(f_playerctrl).w
 		;clr.b	(f_wtunnelallow).w
-		btst	#1,pole_grabbed(a0) ; has pole already been grabbed by Sonic?
+		btst	#0,pole_grabbed(a0) ; has pole already been grabbed by Sonic?
 		beq.w	.tailschkgrab		; if not, check for tails
 		bsr.s	.sonicfell		;drop sonic off the pole
 .tailschkgrab:
-		btst	#2,pole_grabbed(a0) ; has pole already been grabbed by Tails?
+		btst	#1,pole_grabbed(a0) ; has pole already been grabbed by Tails?
 		beq.w	.afterfell		; if not, branch
 .tailsfell:						;drop tails
 		clr.b	(f_playerctrl2).w
-		bclr	#2,(f_wtunnelallow).w ; enable wind tunnel for tails
-		bclr	#2,pole_grabbed(a0) ; begin countdown to breakage
+		bclr	#1,(f_wtunnelallow).w ; enable wind tunnel for tails
+		bclr	#1,pole_grabbed(a0) ; begin countdown to breakage
 		bra.s	.afterfell
 .sonicfell:
 		clr.b	(f_playerctrl).w
-		bclr	#1,(f_wtunnelallow).w ; enable wind tunnel for Sonic
-		bclr	#1,pole_grabbed(a0) ; begin countdown to breakage
+		bclr	#0,(f_wtunnelallow).w ; enable wind tunnel for Sonic
+		bclr	#0,pole_grabbed(a0) ; begin countdown to breakage
 		rts
 .afterfell:
 		;clr.b	pole_grabbed(a0)
@@ -103,6 +103,9 @@ Pole_Action:	; Routine 2
 ; ===========================================================================
 
 .grab:
+		tst.b	obColType(a0)	;is the pole already intangible?
+		beq.w	Pole_Display	; if yes, don't grab it
+
 		tst.b	obColProp(a0)	; has anyone touched the pole?
 		beq.w	Pole_Display	; if not, branch
 	lea	(v_player).w,a1 ; a1=character
@@ -140,8 +143,8 @@ Pole_Action:	; Routine 2
 		beq.s	.soniclockctrl			;if yes, branch
 .tailslockctrl:
 		move.b	#1,(f_playerctrl2).w ; lock controls
-		bset	#2,(f_wtunnelallow).w ; disable wind tunnel for tails
-		bset	#2,pole_grabbed(a0) ; begin countdown to breakage
+		bset	#1,(f_wtunnelallow).w ; disable wind tunnel for tails
+		bset	#1,pole_grabbed(a0) ; begin countdown to breakage
 		clr.b	(v_tailscpujump).w		;clear jumping flag so he doesn't break the pole
 		bra.s	Pole_Display
 .soniclockctrl:
@@ -149,8 +152,8 @@ Pole_Action:	; Routine 2
 
 		;move.b	#1,(f_wtunnelallow).w ; disable wind tunnel		;old
 
-		bset	#1,(f_wtunnelallow).w ; disable wind tunnel
-		bset	#1,pole_grabbed(a0) ; begin countdown to breakage
+		bset	#0,(f_wtunnelallow).w ; disable wind tunnel
+		bset	#0,pole_grabbed(a0) ; begin countdown to breakage
 
 Pole_Display:	; Routine 4
 		bra.w	RememberState

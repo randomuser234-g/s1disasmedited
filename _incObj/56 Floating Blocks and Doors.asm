@@ -220,16 +220,16 @@ FBlock_Action:	; Routine 2
 
 		;clr.b	(f_wtunnelallow).w		;old
 
+		bclr	#0,(f_wtunnelallow).w
 		bclr	#1,(f_wtunnelallow).w
-		bclr	#2,(f_wtunnelallow).w
 		move.w	(v_player+obX).w,d0
 		cmp.w	obX(a0),d0
 		bhs.s	.aaa
 
 		;move.b	#1,(f_wtunnelallow).w		;old
 
+		bset	#0,(f_wtunnelallow).w
 		bset	#1,(f_wtunnelallow).w
-		bset	#2,(f_wtunnelallow).w
 .aaa:
 		lea	(f_switch).w,a2
 		moveq	#0,d0
@@ -243,8 +243,8 @@ FBlock_Action:	; Routine 2
 
 		;clr.b	(f_wtunnelallow).w		;old
 
-		bclr	#1,(f_wtunnelallow).w
-		bclr	#2,(f_wtunnelallow).w
+		bclr	#0,(f_wtunnelallow).w		;bit for player 1 wtunnelallow
+		bclr	#1,(f_wtunnelallow).w		;bit for player 2 wtunnelallow
 .loc_1049E:
 		move.b	#1,objoff_38(a0)
 

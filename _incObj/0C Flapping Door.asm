@@ -42,8 +42,8 @@ Flap_OpenClose:	; Routine 2
 		bsr.w	AnimateSprite
 
 		;clr.b	(f_wtunnelallow).w ; enable wind tunnel
-		bclr	#1,(f_wtunnelallow).w ; enable wind tunnel
-		bclr	#2,(f_wtunnelallow).w ; enable wind tunnel
+		bclr	#0,(f_wtunnelallow).w ; enable wind tunnel for Sonic
+		bclr	#1,(f_wtunnelallow).w ; enable wind tunnel for Tails (P2)
 
 		tst.b	obFrame(a0)	; is the door open?
 		bne.s	.display	; if yes, branch
@@ -53,8 +53,8 @@ Flap_OpenClose:	; Routine 2
 
 		;move.b	#1,(f_wtunnelallow).w ; disable wind tunnel
 
-		bset	#1,(f_wtunnelallow).w ; disable wind tunnel for Sonic
-		bset	#2,(f_wtunnelallow).w ; disable wind tunnel for Tails (P2)
+		bset	#0,(f_wtunnelallow).w ; disable wind tunnel for Sonic
+		bset	#1,(f_wtunnelallow).w ; disable wind tunnel for Tails (P2)
 
 		move.w	#$13,d1
 		move.w	#$20,d2
