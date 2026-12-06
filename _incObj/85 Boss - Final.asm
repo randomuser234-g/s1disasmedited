@@ -178,7 +178,8 @@ loc_19F2E:
 		jsr	(SolidObject_SingleCharacter).l
 		tst.w	d4
 		ble.s	.tails
-		bsr.s	loc_19F50
+		bsr.s	loc_19F50		;minor bug, due to bsr return, then loc_19F88, objoff_35 may be subtracted multiple times if Sonic is touching Eggman, his invulnerable frames are faster and you can hit twice
+		;in original, it either runs loc_19F50 or loc_19F88 once, but now run twice if hitting
 .tails:
 		movem.l	(sp)+,d1-d4
 		lea	(v_player2).w,a1
