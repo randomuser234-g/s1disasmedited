@@ -9,6 +9,9 @@ https://info.sonicretro.org/index.php?title=Add_Extra_Characters&oldid=264398
 -super peel out: selbi				(sonic retro)
 https://info.sonicretro.org/SCHG_How-to:Add_Super_Peel-Out_to_Sonic_1
 
+optimize pal music: crash     (sonic retro)
+https://info.sonicretro.org/SCHG_How-to:Correct_Sonic_1_PAL_Music_Tempo
+
 -flamewing ultra dma queue: selbi, robiwankenobi		(sonic retro)
 https://info.sonicretro.org/SCHG_How-to:Add_Flamewing%27s_UltraDMAQueue_to_Sonic_1
 
