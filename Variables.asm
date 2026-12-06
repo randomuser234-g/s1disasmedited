@@ -157,7 +157,6 @@ f_wtr_state:		ds.b	1		; water palette state when water is above/below the screen
 f_doupdatesinhblank:	ds.b	1		; defers performing various tasks to the Horizontal Interrupt (H-Blank)
 v_pal_buffer:		ds.b	$30		; palette data buffer (used for palette cycling)
 v_misc_variables_end:
-v_palmuscounter = $FFFFFFBF ; counts up to 5 then runs UpdateMusic twice
 v_plc_buffer:		ds.b	6*16		; pattern load cues buffer (maximum $10 PLCs)
 v_plc_buffer_only_end:
 v_plc_ptrnemcode:	ds.l	1		; pointer for nemesis decompression code ($1502 or $150C)
@@ -447,7 +446,8 @@ v_timingandscreenvariables_end:
 v_levseldelay:		ds.w	1		; level select - time until change when up/down is held
 v_levselitem:		ds.w	1		; level select - item selected
 v_levselsound:		ds.w	1		; level select - sound selected
-			ds.b	$3A		; unused
+			ds.b	$39		; unused
+v_palmuscounter:	ds.b	1 ; counts up to 5 then runs UpdateMusic twice		$FFFFBF
 	if Revision=0
 v_scorecopy:		ds.l	1		; score, duplicate
 	else
