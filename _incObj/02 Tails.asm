@@ -396,15 +396,10 @@ loc_1BC64:
 	add.w	d2,obY(a0)
 
 loc_1BC68:
-	lea	(v_trackstatsonic).w,a2
-	move.b	2(a2,d3.w),d2
-	andi.b	#$0,d2
-	bne.s	return_1BCDE
+	cmpi.b	#6,(v_player+obRoutine).w	; is Sonic dead?
+	bhs.s	return_1BCDE			; if yes, branch
 	or.w	d0,d1
 	bne.s	return_1BCDE
-	cmpi.b	#6,(v_player+obRoutine).w	; is Sonic dead?
-	blo.s	TailsCPU_Flying_SonicOK		; if not, branch
-	bra.s	return_1BCDE
 TailsCPU_Flying_SonicOK:
 	move.w	#6,(v_tailscpuroutine).w	; => TailsCPU_Normal
 	move.b	#$0,(f_playerctrl2).w
