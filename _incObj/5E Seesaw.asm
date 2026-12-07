@@ -258,13 +258,13 @@ See_Spring:
 		beq.s	loc_1192C
 
 		lea	(v_player).w,a2
-		bclr	#p1_standing_bit,obStatus(a1)	;#3,obstatus(a0)
+		bclr	#p1_standing_bit,obStatus(a1)	;#3,obstatus(a1)
 		beq.s	.tails				;if sonic is not on the platform, check for tails
 		bsr.s	.seesawspringup			;otherwise jump sonic up
 	
 .tails:
 		lea	(v_player2).w,a2
-		bclr	#p2_standing_bit,obStatus(a1)	;#4,obstatus(a0)
+		bclr	#p2_standing_bit,obStatus(a1)	;#4,obstatus(a1)
 		beq.s	loc_1192C			;if tails is not on the platform, branch
 		bsr.s	.seesawspringup			;otherwise spring him up
 		bra.s	loc_1192C			;then clear ball y vel
