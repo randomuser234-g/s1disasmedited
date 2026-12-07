@@ -281,11 +281,22 @@ loc_18FA2:
 		move.b	d1,objoff_3A(a0)
 		cmp.b	obFrame(a1),d1
 		beq.s	loc_19008
-		bclr	#3,obStatus(a1)
-		beq.s	loc_19008
+
+		lea	(v_player).w,a2
+		bclr	#p1_standing_bit,obStatus(a1)	;#3,obstatus(a0)
+		beq.s	.tails				;if sonic is not on the platform, check for tails
+		bsr.s	.seesawspringup			;otherwise jump sonic up
+
+.tails:
+		lea	(v_player2).w,a2
+		bclr	#p2_standing_bit,obStatus(a1)	;#4,obstatus(a0)
+		beq.s	loc_19008			;if tails is not on the platform, branch
+		bsr.s	.seesawspringup			;otherwise spring him up
+		bra.s	loc_19008			;then clear ball y vel
+.seesawspringup:
 		clr.b	ob2ndRout(a1)
 		move.b	#2,obRoutine(a1)
-		lea	(v_player).w,a2
+		;old location of	lea	(v_player).w,a2
 		move.w	obVelY(a0),obVelY(a2)
 		neg.w	obVelY(a2)
 		cmpi.b	#1,obFrame(a1)
@@ -296,13 +307,22 @@ loc_18FDC:
 		bset	#1,obStatus(a2)
 		bclr	#3,obStatus(a2)
 		clr.b	jumping(a2)
-		move.l	a0,-(sp)
-		lea	(a2),a0
-		jsr	(Sonic_ChkRoll).l
-		movea.l	(sp)+,a0
+				;move.l	a0,-(sp)
+				;lea	(a2),a0
+				;jsr	(Sonic_ChkRoll).l
+				;movea.l	(sp)+,a0
+
+		;instead of using Sonic_ChkRoll, set rolling manually
+		bset	#2,obStatus(a2)
+		move.b	#$E,obHeight(a2)
+		move.b	#7,obWidth(a2)
+		move.b	#id_Roll,obAnim(a2) ; use "rolling" animation
+		addq.w	#5,obY(a2)
+		;end of that
+
 		move.b	#2,obRoutine(a2)
 		move.w	#sfx_Spring,d0
-		jsr	(QueueSound2).l	; play "spring" sound
+		jmp	(QueueSound2).l	; play "spring" sound		;change from jsr
 
 loc_19008:
 		clr.w	obVelX(a0)

@@ -277,7 +277,6 @@ See_Spring:
 .seesawtails:
 		bset	#1,obStatus(a2)
 		bclr	#3,obStatus(a2)
-		bclr	d6,obStatus(a0)
 		clr.b	jumping(a2)
 		move.b	#id_Spring,obAnim(a2) ; change Sonic's animation to "spring" ($10)
 		move.b	#2,obRoutine(a2)
