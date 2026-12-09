@@ -1487,10 +1487,10 @@ Sonic_ResetOnFloor:
 		btst	#2,obStatus(a0)	; check if Sonic is in a ball state.
 		beq.w	.notball	; if not, skip.
 		bclr	#2,obStatus(a0)	; clear ball flag.
-		cmpi.b	#1,(f_doublejump).w ;is doublejump flag set?
-		beq.s	.dropdash	;if yes, do a dropdash
 		move.b	#$13,obHeight(a0)	; set Sonic's hitbox to standing.
 		move.b	#9,obWidth(a0)
+		cmpi.b	#1,(f_doublejump).w ;is doublejump flag set?
+		beq.s	.dropdash	;if yes, do a dropdash
 		move.b	#id_Walk,obAnim(a0) ; use running/walking animation
 		subq.w	#5,obY(a0)	; raise Sonic up 5 pixels so he's not inside the ground.
 		;jsr	Tails_HeightAfterLanding
@@ -1500,7 +1500,6 @@ Sonic_ResetOnFloor:
 		move.b	#id_Roll,obAnim(a0)
 		move.b	#3,spindash_flag(a0)
 		clr.w	(v_spindashcount).w
-
 .notball:
 		move.b	#0,jumping(a0)	; clear jump flag.
 		move.w	#0,(v_itembonus).w	; clear enemy score chain.
