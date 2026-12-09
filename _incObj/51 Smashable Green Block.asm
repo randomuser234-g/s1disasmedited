@@ -70,6 +70,7 @@ sonicAniFrame = objoff_32		; Sonic's current animation number
 		bset	#1,obStatus(a1)
 		bclr	#3,obStatus(a1)
 		move.b	#2,obRoutine(a1)
+		clr.b	spindash_flag(a1)		;clear spindash flag
 		bclr	#3,(v_player+obStatus).w
 		bclr	#3,(v_player2+obStatus).w
 		bclr	#3,obStatus(a0)

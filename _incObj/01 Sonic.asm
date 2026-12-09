@@ -1304,8 +1304,8 @@ loc_13602:
 loc_1361E:
 		add.w	d1,obY(a0)
 		move.b	d3,obAngle(a0)
-		bsr.w	Sonic_ResetOnFloor
-		move.b	#id_Walk,obAnim(a0)
+		move.b	#id_Walk,obAnim(a0)		;invert condition, now walking plays first, then reset
+		bsr.w	Sonic_ResetOnFloor		;old state was resetonfloor, then walking
 		move.b	d3,d0
 		addi.b	#$20,d0
 		andi.b	#$40,d0
@@ -1371,8 +1371,8 @@ loc_136B4:
 		bpl.s	locret_136E0
 		add.w	d1,obY(a0)
 		move.b	d3,obAngle(a0)
-		bsr.w	Sonic_ResetOnFloor
-		move.b	#id_Walk,obAnim(a0)
+		move.b	#id_Walk,obAnim(a0)		;invert condition, now walking plays first, then reset
+		bsr.w	Sonic_ResetOnFloor		;old state was resetonfloor, then walking
 		move.w	#0,obVelY(a0)
 		move.w	obVelX(a0),obInertia(a0)
 
@@ -1450,8 +1450,8 @@ loc_13772:
 		bpl.s	locret_1379E
 		add.w	d1,obY(a0)
 		move.b	d3,obAngle(a0)
-		bsr.w	Sonic_ResetOnFloor
-		move.b	#id_Walk,obAnim(a0)
+		move.b	#id_Walk,obAnim(a0)		;invert condition, now walking plays first, then reset
+		bsr.w	Sonic_ResetOnFloor		;old state was resetonfloor, then walking
 		move.w	#0,obVelY(a0)
 		move.w	obVelX(a0),obInertia(a0)
 
@@ -1487,6 +1487,8 @@ Sonic_ResetOnFloor:
 		btst	#2,obStatus(a0)	; check if Sonic is in a ball state.
 		beq.w	.notball	; if not, skip.
 		bclr	#2,obStatus(a0)	; clear ball flag.
+		cmpi.b	#1,(f_doublejump).w ;is doublejump flag set?
+		beq.s	.dropdash	;if yes, do a dropdash
 		move.b	#$13,obHeight(a0)	; set Sonic's hitbox to standing.
 		move.b	#9,obWidth(a0)
 		move.b	#id_Walk,obAnim(a0) ; use running/walking animation
@@ -1498,13 +1500,10 @@ Sonic_ResetOnFloor:
 		move.b	#id_Roll,obAnim(a0)
 		move.b	#3,spindash_flag(a0)
 		clr.w	(v_spindashcount).w
-		clr.b	(f_doublejump).w
-		rts
+
 .notball:
 		move.b	#0,jumping(a0)	; clear jump flag.
 		move.w	#0,(v_itembonus).w	; clear enemy score chain.
-		cmpi.b	#1,(f_doublejump).w ;is doublejump flag set?
-		beq.s	.dropdash	;if yes, do a dropdash
 		clr.b	(f_doublejump).w
 		rts
 ; End of function Sonic_ResetOnFloor
