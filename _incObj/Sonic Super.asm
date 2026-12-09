@@ -51,6 +51,8 @@ Sonic_GoSuper:
 	jsr	(QueueSound1).l	; Play transformation sound effect.
 	cmpi.w	#12,(v_air).w	; more than 12 seconds of air left?
 	blt.s	return_1ABA4	; if yes, branch
+	tst.b	(f_lockscreen).w ; is Sonic at a boss?
+	bne.s	return_1ABA4 ; if yes, do not play music
 	move.w	#bgm_Super,d0
 	jmp	(QueueSound2).l ; play Super sonic music
 
@@ -114,32 +116,25 @@ return_1AC3C:
 
 MusicSuper:
 		cmpi.w	#12,(v_air).w	; more than 12 seconds of air left?
-		blt.s	return_1AC3C	; if yes, branch
-		jsr	.resumezonemus
+		blt.s	return_1AC3C	; if not, branch
+		tst.b	(f_lockscreen).w ; is Sonic at a boss?
+		bne.s	return_1AC3C ; if yes, do not play music
 		cmpi.w	#(id_LZ<<8)+3,(v_zone).w ; check if level is 0103 (SBZ3)
-		bne.s	.notsbz
+		bne.s	.notsbz		; if not, check for Final Zone
 		move.w	#bgm_SBZ,d0	; play SBZ music
-		jsr	.playselected
-		rts
+		bra.s	.playselected
 .notsbz:
 		cmpi.w	#(id_SBZ<<8)+2,(v_zone).w ; is level FZ?
-		bne.s	.notfz
-		move.w	#bgm_FZ,d0	; play SBZ music
-		jsr	.playselected
-		rts
+		bne.s	.resumezonemus		;if not, play normal zone music
+		move.w	#bgm_FZ,d0	; play FZ music
+		;bra.s	.playselected
 
-.notfz:
-			tst.b	(f_lockscreen).w ; is Sonic at a boss?
-			beq.s	.playselected ; if not, branch
-			move.w	#bgm_Boss,d0
 .playselected:
-		jsr	(QueueSound1).l
-		rts
+		jmp	(QueueSound1).l
 .resumezonemus:
 		moveq	#0,d0
 		move.b	(v_zone).w,d0
 		lea	(MusicList).l,a1 ; load music playlist
 		move.b	(a1,d0.w),d0
-		jsr	(QueueSound1).l
-		rts
+		jmp	(QueueSound1).l
 ; End of subroutine Sonic_Super

@@ -114,7 +114,7 @@ MusicList2:
 		dc.b bgm_SYZ
 		dc.b bgm_SBZ
 		zonewarning MusicList2,1
-		; The ending doesn't get an entry
+		dc.b bgm_FZ	; Ending
 		even
 
 ; ---------------------------------------------------------------------------

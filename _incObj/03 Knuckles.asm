@@ -106,16 +106,16 @@ Knuckles_Modes:	dc.w Knuckles_MdNormal-Knuckles_Modes
 ; ---------------------------------------------------------------------------
 ; Music to play after invincibility wears off
 ; ---------------------------------------------------------------------------
-MusicList2Knuckles:
-		dc.b bgm_GHZ
-		dc.b bgm_LZ
-		dc.b bgm_MZ
-		dc.b bgm_SLZ
-		dc.b bgm_SYZ
-		dc.b bgm_SBZ
-		zonewarning MusicList2Knuckles,1
-		; The ending doesn't get an entry
-		even
+;MusicList2Knuckles:
+		;dc.b bgm_GHZ
+		;dc.b bgm_LZ
+		;dc.b bgm_MZ
+		;dc.b bgm_SLZ
+		;dc.b bgm_SYZ
+		;dc.b bgm_SBZ
+		;zonewarning MusicList2Knuckles,1
+		;dc.b bgm_FZ	; Ending
+		;even
 
 ; ---------------------------------------------------------------------------
 ; Subroutine to display Knuckles and set music
@@ -149,7 +149,7 @@ Knuckles_Display:
 		moveq	#5,d0		; play SBZ music
 
 .music:
-		lea	(MusicList2Knuckles).l,a1
+		lea	(MusicList2).l,a1
 		move.b	(a1,d0.w),d0
 		jsr	(QueueSound1).l	; play normal music
 

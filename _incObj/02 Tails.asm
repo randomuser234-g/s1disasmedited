@@ -149,16 +149,16 @@ Tails_Modes:	dc.w Tails_MdNormal-Tails_Modes
 ; ---------------------------------------------------------------------------
 ; Music to play after invincibility wears off
 ; ---------------------------------------------------------------------------
-MusicList2Dup:
-		dc.b bgm_GHZ
-		dc.b bgm_LZ
-		dc.b bgm_MZ
-		dc.b bgm_SLZ
-		dc.b bgm_SYZ
-		dc.b bgm_SBZ
-		zonewarning MusicList2Dup,1
+;MusicList2Dup:
+		;dc.b bgm_GHZ
+		;dc.b bgm_LZ
+		;dc.b bgm_MZ
+		;dc.b bgm_SLZ
+		;dc.b bgm_SYZ
+		;dc.b bgm_SBZ
+		;zonewarning MusicList2Dup,1
 		; The ending doesn't get an entry
-		even
+		;even
 
 ; ---------------------------------------------------------------------------
 ; Subroutine to display Tails and set music
@@ -193,7 +193,7 @@ Tails_Display:
 		moveq	#5,d0		; play SBZ music
 
 .music:
-		lea	(MusicList2Dup).l,a1
+		lea	(MusicList2).l,a1
 		move.b	(a1,d0.w),d0
 		jsr	(QueueSound1).l	; play normal music
 
