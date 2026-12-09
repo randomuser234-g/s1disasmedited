@@ -157,7 +157,8 @@ Tails_Modes:	dc.w Tails_MdNormal-Tails_Modes
 		;dc.b bgm_SYZ
 		;dc.b bgm_SBZ
 		;zonewarning MusicList2Dup,1
-		; The ending doesn't get an entry
+		; The ending doesn't usually have an entry, FZ music is used
+		;dc.b bgm_FZ	; Ending
 		;even
 
 ; ---------------------------------------------------------------------------

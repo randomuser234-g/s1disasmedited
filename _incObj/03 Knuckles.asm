@@ -114,6 +114,7 @@ Knuckles_Modes:	dc.w Knuckles_MdNormal-Knuckles_Modes
 		;dc.b bgm_SYZ
 		;dc.b bgm_SBZ
 		;zonewarning MusicList2Knuckles,1
+		; The ending doesn't usually have an entry, FZ music is used
 		;dc.b bgm_FZ	; Ending
 		;even
 
