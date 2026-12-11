@@ -178,19 +178,21 @@ loc_19F2E:
 		jsr	(SolidObject_SingleCharacter).l
 		tst.w	d4
 		ble.s	.tails
-		bsr.s	loc_19F50		;minor bug, due to bsr return, then loc_19F88, objoff_35 may be subtracted multiple times if Sonic is touching Eggman, his invulnerable frames are faster and you can hit twice
-		;in original, it either runs loc_19F50 or loc_19F88 once, but now run twice if hitting
+		bsr.s	loc_19F50
 .tails:
 		movem.l	(sp)+,d1-d4
 		lea	(v_player2).w,a1
 		moveq	#p2_standing_bit,d6
 		jsr	SolidObject_Always_SingleCharacter
 		tst.w	d4
-		bgt.s	loc_19F50
+		ble.s	loc_19F48			;change from bgt to invert then branch return
+		bsr.s	loc_19F50
 
 loc_19F48:
-		tst.b	objoff_35(a0)
-		bne.s	loc_19F88
+		;in original, it runs loc_19F88 when hitting boss, but now due to return, prevent by remove from boss hit 
+
+		tst.b	objoff_35(a0)			;is the boss vulnerable?
+		bne.s	loc_19F88			;if not, decrease invincibility timer
 		bra.s	loc_19F96
 ; ===========================================================================
 
@@ -198,8 +200,6 @@ loc_19F50:
 		addq.w	#7,(v_random).w
 		cmpi.b	#id_Roll,obAnim(a1)
 		beq.s	.validhit
-		cmpi.b	#id_KnucklesPlayer,obID(a1)	; is the character Knuckles?
-		bne.s	loc_19F48		; if not, ignore gliding
 		cmpi.b	#id_Glide,obAnim(a1)	;is gliding?
 		beq.s	.validhitwhilegliding		;if yes, hit
 		bra.s	loc_19F48			;otherwise don't hit
@@ -217,7 +217,7 @@ loc_19F50:
 loc_19F6A:
 		move.w	d0,obVelX(a1)		;change from hardset (v_player+thing).w and now is a1 which can also be v_player2
 		tst.b	objoff_35(a0)
-		bne.s	loc_19F88
+		bne.s	.end	;change from loc_19F88 (decrementing invulnerable timer) to return back
 		tst.b	obColProp(a0)	;is the boss hits at 0?
 		beq.s	.skiphitsafter0	;if yes, don't do damage
 		subq.b	#1,obColProp(a0);otherwise lose 1 point of health
@@ -225,7 +225,9 @@ loc_19F6A:
 		;removed a duplicate subq.b which invalidated the check for 0 health
 		move.b	#$64,objoff_35(a0)
 		move.w	#sfx_HitBoss,d0
-		jsr	(QueueSound2).l	; play boss damage sound
+		jmp	(QueueSound2).l	; play boss damage sound		change from jsr
+.end:
+		rts
 
 loc_19F88:
 		subq.b	#1,objoff_35(a0)

@@ -34,7 +34,7 @@ ESon_Main2:
 		clr.b	obStatus(a0)
 		move.b	#2,obPriority(a0)
 		move.b	#0,obFrame(a0)
-		cmpi.b	#1,(v_character).w	;tails alone game?
+		cmpa.w	(v_tailstails+objoff_3E).w,a0	;is the tails object attached to P1?
 		bne.s	.dontdeletetails		;if not, don't delete the tails
 		move.b	#0,(v_tailstails).w ; delete tails' tails object
 .dontdeletetails:
@@ -127,7 +127,7 @@ Obj87_Leap:	; Routine $10
 		move.b	#$21,(v_player2+obAniFrame).w
 .skipp2tails:
 		move.b	#id_EndSTH,(v_endlogo).w ; load "SONIC THE HEDGEHOG" object
-		cmpi.b	#1,(v_character).w	;tails alone game?
+		cmpa.w	(v_tailstails+objoff_3E).w,a0	;is the tails object attached to P1?
 		bne.s	.dontdeletetails		;if not, don't delete the tails
 		move.b	#0,(v_tailstails).w ; delete tails' tails object
 .dontdeletetails:
