@@ -570,8 +570,8 @@ ArtTile_Explosion:		equ $5A0
 ArtTile_Monitor:		equ $680
 ArtTile_HUD:			equ $6CA
 ArtTile_Sonic:			equ $780
-ArtTile_Tails:			equ $799
-ArtTile_TailsTails:		equ $7A9
+ArtTile_Tails:			equ $7A0	;change from $799, was just after sonic
+ArtTile_TailsTails:		equ ArtTile_Tails+$10
 ArtTile_Points:			equ $6C6
 ArtTile_Lamppost:		equ $553	;moved to after the invinc
 ArtTile_Ring:			equ $55D
