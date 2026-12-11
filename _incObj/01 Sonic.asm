@@ -1612,6 +1612,8 @@ GameOver:
 		move.w	#0,restartime(a0)
 		move.b	#id_GameOverCard,(v_gameovertext1).w ; load GAME object
 		move.b	#id_GameOverCard,(v_gameovertext2).w ; load OVER object
+		clr.b	(v_gameovertext1+obRoutine).w			;clear the game over in case act card still exists
+		clr.b	(v_gameovertext2+obRoutine).w			;prevent a nasty crash 
 		move.b	#1,(v_gameovertext2+obFrame).w ; set OVER object to correct frame
 		clr.b	(f_timeover).w
 
@@ -1620,7 +1622,7 @@ loc_138C2:
 		jsr	(QueueSound1).l	; play game over music
 		moveq	#plcid_GameOver,d0
 		jsr	(AddPLC).l	; load game over patterns
-		lea	(v_hud).w,a0	;move the hut to be deleted
+		lea	(v_hud).w,a0	;move the hud to be deleted
 		jsr	DeleteObject
 		lea	(v_player2).w,a0	;move the 2nd player to be deleted
 		jmp	DeleteObject
