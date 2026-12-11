@@ -201,8 +201,8 @@ loc_19F50:
 		cmpi.b	#id_Roll,obAnim(a1)
 		beq.s	.validhit
 		cmpi.b	#id_Glide,obAnim(a1)	;is gliding?
-		beq.s	.validhitwhilegliding		;if yes, hit
-		bra.s	loc_19F48			;otherwise don't hit
+		beq.s	.validhitwhilegliding	;if yes, hit
+		rts				;otherwise don't hit	;originally branch to loc_19F48
 	.validhitwhilegliding:
 		move.b	#2,(f_doublejump).w ;clear thing for go on wall
 		move.b	#id_FallFromGlide,obAnim(a1)	;falling anim
