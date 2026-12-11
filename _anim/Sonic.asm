@@ -136,21 +136,21 @@ SonAni_HangFromTails:
 		even
 SonAni_LandFromGlide:dc.b  $F,$3F,afChange,  id_Walk
 	even
-SonAni_Carry:	dc.b $77, fr_Null, afEnd,afEnd,afEnd,afEnd,afEnd
+SonAni_Carry:		dc.b 7, $3C, $3F, afEnd
 		even
-SonAni_CarryUp:	dc.b $77, fr_Null, afEnd,afEnd,afEnd,afEnd,afEnd
+SonAni_CarryUp:		dc.b 7, $3C, $3F, afEnd
 		even
-SonAni_FlyTired:	dc.b $77, fr_Null, afEnd,afEnd,afEnd,afEnd,afEnd
+SonAni_FlyTired:	dc.b 7, $3C, $3F, afEnd
 		even
-SonAni_CarryTired:	dc.b $77, fr_Null, afEnd,afEnd,afEnd,afEnd,afEnd
+SonAni_CarryTired:	dc.b 7, $3C, $3F, afEnd
 		even
-SonAni_Swim:	dc.b $77, fr_Null, afEnd,afEnd,afEnd,afEnd,afEnd
+SonAni_Swim:		dc.b 7, $3C, $3F, afEnd
 		even
-SonAni_SwimUp:	dc.b $77, fr_Null, afEnd,afEnd,afEnd,afEnd,afEnd
+SonAni_SwimUp:		dc.b 7, $3C, $3F, afEnd
 		even
-SonAni_SwimCarry:	dc.b $77, fr_Null, afEnd,afEnd,afEnd,afEnd,afEnd
+SonAni_SwimCarry:	dc.b 7, $3C, $3F, afEnd
 		even
-SonAni_SwimTired:	dc.b $77, fr_Null, afEnd,afEnd,afEnd,afEnd,afEnd
+SonAni_SwimTired:	dc.b 7, $3C, $3F, afEnd
 		even
 
 id_Walk:	equ (ptr_Walk-Ani_Sonic)/2	; 0
