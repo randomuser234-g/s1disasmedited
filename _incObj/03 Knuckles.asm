@@ -1599,6 +1599,7 @@ GameOverKnuckles:
 		move.b	#id_GameOverCard,(v_gameovertext2).w ; load OVER object
 		clr.b	(v_gameovertext1+obRoutine).w			;clear the game over in case act card still exists
 		clr.b	(v_gameovertext2+obRoutine).w			;prevent a nasty crash 
+		clr.b	(v_gameovertext1+obFrame).w ; set GAME object to correct frame
 		move.b	#1,(v_gameovertext2+obFrame).w ; set OVER object to correct frame
 		clr.b	(f_timeover).w
 
@@ -1620,6 +1621,8 @@ loc_138D4Knuckles:
 		move.w	#0,restartime(a0)
 		move.b	#id_GameOverCard,(v_gameovertext1).w ; load TIME object
 		move.b	#id_GameOverCard,(v_gameovertext2).w ; load OVER object
+		clr.b	(v_gameovertext1+obRoutine).w			;clear the game over in case act card still exists
+		clr.b	(v_gameovertext2+obRoutine).w			;prevent a nasty crash 
 		move.b	#2,(v_gameovertext1+obFrame).w
 		move.b	#3,(v_gameovertext2+obFrame).w
 		bra.s	loc_138C2Knuckles
