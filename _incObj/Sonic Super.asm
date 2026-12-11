@@ -46,7 +46,7 @@ Sonic_GoSuper:
 	move.w	#$30,(v_sonspeedacc).w	; change Sonic's acceleration
 	move.w	#$100,(v_sonspeeddec).w	; change Sonic's deceleration
 	move.b	#1,(v_invinc).w	; make Sonic invincible
-	move.w	#0,(v_player+invtime).w ; time limit for the power-up
+	move.w	#0,invtime(a0) ; time limit for the power-up
 	move.w	#sfx_Teleport,d0
 	jsr	(QueueSound1).l	; Play transformation sound effect.
 	cmpi.w	#12,(v_air).w	; more than 12 seconds of air left?

@@ -18,11 +18,11 @@ Debug_Main:	; Routine 0
 		move.w	(v_limitbtm1).w,(v_limitbtmdb).w ; buffer level y-boundary
 		move.w	#0,(v_limittop2).w
 		move.w	#$720,(v_limitbtm1).w
-		andi.w	#$7FF,(v_player+obY).w
+		andi.w	#$7FF,obY(a0)
 		andi.w	#$7FF,(v_screenposy).w
 		andi.w	#$3FF,(v_bgscreenposy).w
 		move.b	#0,obFrame(a0)
-		move.b	#id_Walk,obAnim(a0)
+		move.b	#id_Null,obAnim(a0)		;change from id_Walk anim
 		cmpi.b	#id_Special,(v_gamemode).w ; is game mode $10 (special stage)?
 		bne.s	.islevel	; if not, branch
 
@@ -181,44 +181,47 @@ Debug_ChgItem:
 		moveq	#0,d0
 		move.w	d0,(v_debuguse).w ; deactivate debug mode
 		jsr	.charcheckdebug
-		move.b	d0,(v_player+obAnim).w
+		move.b	d0,obAnim(a0)
 		move.w	d0,obX+2(a0)
 		move.w	d0,obY+2(a0)
+		move.w	d0,obInertia(a0)
+		move.w	d0,obVelX(a0)			;add stop all momentum
+		move.w	d0,obVelY(a0)			;add stop all momentum
+		move.b	d0,spindash_flag(a0)		;add stop spindash
 		move.w	(v_limittopdb).w,(v_limittop2).w ; restore level boundaries
 		move.w	(v_limitbtmdb).w,(v_limitbtm1).w
-		move.w	(v_player+obX).w,(v_player2+obX).w
-		move.w	(v_player+obY).w,(v_player2+obY).w	;copy tails to sonic's position
+		move.w	obX(a0),(v_player2+obX).w
+		move.w	obY(a0),(v_player2+obY).w	;copy tails to sonic's position
 		cmpi.b	#id_Special,(v_gamemode).w ; are you in the special stage?
 		bne.s	.stayindebug	; if not, branch
 
 		clr.w	(v_ssangle).w
 		move.w	#$40,(v_ssrotate).w ; set new level rotation speed
-		move.w	#$780,(v_player+obGfx).w
-		move.b	#id_Roll,(v_player+obAnim).w
-		bset	#2,(v_player+obStatus).w
-		bset	#1,(v_player+obStatus).w
-		jsr	.charcheckdebug
+		move.b	#id_Roll,obAnim(a0)
+		bset	#2,obStatus(a0)
+		bset	#1,obStatus(a0)
+		bsr.s	.charcheckdebug
 
 .stayindebug:
 		rts
 .charcheckdebug:
 		cmpi.b	#0,(v_character).w	; is the multiple character flag set to 0 (Sonic)?
 		beq.s	.sonicssmap		; if not, check Tails' mappings
-		cmpi.b	#1,(v_character).w	; is the multiple character flag set to 0 (Sonic)?
-		beq.s	.tailsmap		; if not, check Tails' mappings
-		cmpi.b	#3,(v_character).w	; is the multiple character flag set to 0 (Sonic)?
-		beq.s	.knucklesmap		; if not, check Tails' mappings
+		cmpi.b	#1,(v_character).w	; is the multiple character flag set to 1 (Tails)?
+		beq.s	.tailsmap		; if not, check Knuckles' mappings
+		cmpi.b	#3,(v_character).w	; is the multiple character flag set to 3 (Knuckles)?
+		beq.s	.knucklesmap		; if not, use Sonic's mappings
 
 	.sonicssmap:
-		move.l	#Map_Sonic,(v_player+obMap).w
+		move.l	#Map_Sonic,obMap(a0)
 		move.w	#make_art_tile(ArtTile_Sonic,0,0),obGfx(a0)
-		bra.s	.backtonormalcontinued		; branch to rest of code
+		rts
 	.tailsmap:
-		move.l	#Map_Miles,(v_player+obMap).w	; load Tails' mappings
+		move.l	#Map_Miles,obMap(a0)	; load Tails' mappings
 		move.w	#make_art_tile(ArtTile_Tails,0,0),obGfx(a0)
-		bra.s	.backtonormalcontinued		; branch to rest of code
+		rts
 	.knucklesmap:
-		move.l	#Map_Knuckles,(v_player+obMap).w	; load Tails' mappings
+		move.l	#Map_Knuckles,obMap(a0)	; load Knuckles' mappings
 		move.w	#make_art_tile(ArtTile_Sonic,0,0),obGfx(a0)
 
 	.backtonormalcontinued:

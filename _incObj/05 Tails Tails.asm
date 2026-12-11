@@ -22,6 +22,10 @@ Obj05_Init:
 	addq.b	#2,obRoutine(a0) ; => Obj05_Main
 	move.l	#Map_Miles,obMap(a0)
 	move.w	#make_art_tile(ArtTile_TailsTails,0,0),obGfx(a0)
+	cmpi.b	#id_Special,(v_gamemode).w ; is game on special stage?
+	bne.w	.notss	; if not, branch
+	move.w	#make_art_tile(ArtTile_Sonic,0,0),obGfx(a0)
+.notss:
 	move.b	#2,obPriority(a0)
 	move.b	#$18,obActWid(a0)
 	move.b	#4,obRender(a0)
@@ -165,6 +169,10 @@ LoadTailsTailsDynPLC:
 		move.b	d0,(v_tlstlsframenum).w		; update cached frame number
 		lea	(MilesDynPLC).l,a2	; load Tails' DPLC
 		move.w	#ArtTile_TailsTails*tile_size,d4	; starting VRAM tile
+		cmpi.b	#id_Special,(v_gamemode).w ; is game on special stage?
+		bne.w	.notss	; if not, branch
+		move.w	#ArtTile_Sonic*tile_size,d4	; starting VRAM tile
+.notss:
 		move.l	#Art_Miles,d6
 		jmp	(LoadDynPLC).l			; load DPLC
 

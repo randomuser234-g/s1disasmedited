@@ -20,15 +20,9 @@ SuperAfterImg_Init:
 		bne.s	.end	; if yes, don't do things, avoid using debug mode object as mappings
 		addq.b	#2,obRoutine(a0)
 		move.l	(v_player+obMap),obMap(a0)	; load player mappings
-		cmpi.b	#1,(v_character).w	; is the multiple character flag set to 1 (Tails)?
-		bne.s	.sonicmap		; if not, load Sonic's tiles
-		move.w	#make_art_tile(ArtTile_Tails,0,0),obGfx(a0)
-		bra.s	.playingastails		; branch to rest of code
+		move.l	(v_player+obGfx),obGfx(a0)	; load player art tile
 
-	.sonicmap:
-		move.w	#make_art_tile(ArtTile_Sonic,0,0),obGfx(a0)
 
-	.playingastails:
 		move.w	#$100,obPriority(a0)
 		move.b	#$18,obWidth(a0)
 		move.b	#$18,obHeight(a0)
