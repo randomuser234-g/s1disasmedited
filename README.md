@@ -54,8 +54,6 @@ Objects with partial function (Sonic & Tails share heights on bridge, some items
 
 the swing is more prone to dropping Sonic if standing at the edges
 
-Knuckles balancing on ledge is too big on VRAM, can overwrite Tails sprites
-
 ring in special stage uses a different art tile, debug doesn't know this, it uses modified location which is incorrect
 
 may be other issues I don't know
