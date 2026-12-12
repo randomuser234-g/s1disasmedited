@@ -116,7 +116,7 @@ KnucklesAni_Shrink:	dc.b 3,	0,0, 0, 0, 0, fr_Null, afBack, 1
 KnucklesAni_Hurt:	dc.b 3,	$8D, afEnd
 		even
 KnucklesAni_WaterSlide:
-		dc.b 7, $8C, $8D, afEnd
+		dc.b   9,$8C,afEnd,afEnd
 		even
 KnucklesAni_Null:	dc.b $77, fr_Null, afChange, id_Walk
 		even
@@ -139,25 +139,26 @@ KnucklesAni_Glide:	dc.b $1F,$C0,$FF
 	even
 KnucklesAni_FallFromGlide:	dc.b   7,$CA,$CB,afBack,	 1
 	even
-KnucklesAni_HangFromTails:	dc.b  $13, $90, $91, $92, $92, $92, $91,  $FF
+KnucklesAni_HangFromTails:	
+	dc.b  $13, $91, $90, $90, $90, $90, $90, $90, $92, $92, $92, $92, $92, $92, $91, $91, afEnd
 	even
 KnucklesAni_LandFromGlide:dc.b  $F,$9C,afChange,  id_Walk
 	even
-KnucklesAni_Carry:	dc.b $77, fr_Null, afEnd,afEnd,afEnd,afEnd,afEnd
+KnucklesAni_Carry:	dc.b 7, $C0, $C0, afEnd,afEnd,afEnd,afEnd,afEnd
 		even
-KnucklesAni_CarryUp:	dc.b $77, fr_Null, afEnd,afEnd,afEnd,afEnd,afEnd
+KnucklesAni_CarryUp:	dc.b 7, $C0, $C0, afEnd,afEnd,afEnd,afEnd,afEnd
 		even
-KnucklesAni_FlyTired:	dc.b $77, fr_Null, afEnd,afEnd,afEnd,afEnd,afEnd
+KnucklesAni_FlyTired:	dc.b 7, $C0, $C0, afEnd,afEnd,afEnd,afEnd,afEnd
 		even
-KnucklesAni_CarryTired:	dc.b $77, fr_Null, afEnd,afEnd,afEnd,afEnd,afEnd
+KnucklesAni_CarryTired:	dc.b 7, $C0, $C0, afEnd,afEnd,afEnd,afEnd,afEnd
 		even
-KnucklesAni_Swim:	dc.b $77, fr_Null, afEnd,afEnd,afEnd,afEnd,afEnd
+KnucklesAni_Swim:	dc.b 7, $C0, $C0, afEnd,afEnd,afEnd,afEnd,afEnd
 		even
-KnucklesAni_SwimUp:	dc.b $77, fr_Null, afEnd,afEnd,afEnd,afEnd,afEnd
+KnucklesAni_SwimUp:	dc.b 7, $C0, $C0, afEnd,afEnd,afEnd,afEnd,afEnd
 		even
-KnucklesAni_SwimCarry:	dc.b $77, fr_Null, afEnd,afEnd,afEnd,afEnd,afEnd
+KnucklesAni_SwimCarry:	dc.b 7, $C0, $C0, afEnd,afEnd,afEnd,afEnd,afEnd
 		even
-KnucklesAni_SwimTired:	dc.b $77, fr_Null, afEnd,afEnd,afEnd,afEnd,afEnd
+KnucklesAni_SwimTired:	dc.b 7, $C0, $C0, afEnd,afEnd,afEnd,afEnd,afEnd
 		even
 
 

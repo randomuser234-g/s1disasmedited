@@ -132,7 +132,7 @@ SonAni_FallFromGlide:
 		dc.b 7, fr_Spring, fr_Spring, afBack, 1
 		even
 SonAni_HangFromTails:
-		dc.b $A, $A5, $A6, $A7, $A6, $A5, $A4, $A3, $A4, afEnd
+		dc.b $B, $A3, $A4, $A5, $A6, $A7, $A6, $A5, $A4, afEnd
 		even
 SonAni_LandFromGlide:dc.b  $F,$3F,afChange,  id_Walk
 	even
@@ -333,7 +333,7 @@ SupSonAni_FallFromGlide:
 		even
 
 SupSonAni_HangFromTails:
-		dc.b $A, $A5, $A6, $A7, $A6, $A5, $A4, $A3, $A4, afEnd
+		dc.b $B, $A3, $A4, $A5, $A6, $A7, $A6, $A5, $A4, afEnd
 		even
 
 idSS_Walk:	equ (ptr_Walk-Ani_SuperSonic)/2	; 0
