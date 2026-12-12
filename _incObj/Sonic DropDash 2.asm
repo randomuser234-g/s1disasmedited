@@ -17,6 +17,8 @@ Sonic_DropDash:
 		andi.b	#btnABC,d0	; is A, B or C pressed?
 		beq.w	rts_SonicDropDash		;if not, check to cancel dropdash
 		move.b	#1,(f_doublejump).w		;set doublejump flag	(some of dropdash code is sonic's object under Sonic_ResetOnFloor and Sonic_SpinDash)
+		move.b	#id_DropDash,obAnim(a0)	;set a dropdash animation
+		move.b	#id_Run,obPrevAni(a0) ; restart Sonic's animation
 		move.w	#sfx_PeelCharge,d0
 		jmp	(QueueSound2).l
 
@@ -25,6 +27,8 @@ Sonic_ChkStopDropDash:
 		andi.b	#btnABC,d0	; is A, B or C held?
 		bne.w	rts_SonicDropDash		;if yes, don't cancel
 		move.b	#2,(f_doublejump).w	;stop a dropdash
+		move.b	#id_Roll,obAnim(a0)	;set a roll animation, unset dropdash
+		move.b	#id_Run,obPrevAni(a0) ; restart Sonic's animation
 		move.w	#sfx_PeelStop,d0
 		jmp	(QueueSound2).l
 Sonic_DropDashZoom:	;mania ver

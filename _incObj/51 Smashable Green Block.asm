@@ -59,8 +59,11 @@ sonicAniFrame = objoff_32		; Sonic's current animation number
 ; ===========================================================================
 
 .smash:
+		cmpi.b	#id_DropDash,sonicAniFrame(a0) ; is Sonic dropdashing?
+		beq.s	.isspinning	; if yes, branch
 		cmpi.b	#id_Roll,sonicAniFrame(a0) ; is Sonic rolling/jumping?
 		bne.s	.notspinning	; if not, branch
+.isspinning:
 		move.w	.count(a0),(v_itembonus).w
 		bset	#2,obStatus(a1)
 		move.b	#$E,obHeight(a1)

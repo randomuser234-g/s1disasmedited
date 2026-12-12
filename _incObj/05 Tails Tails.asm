@@ -101,6 +101,7 @@ Obj05AniSelection:
 	dc.b	0	; TlsAni_SwimUp			->
 	dc.b	0	; TlsAni_SwimCarry				->
 	dc.b	0	; TlsAni_SwimTired			->
+	dc.b	0	; TlsAni_DropDash			->
 	even
 ; ---------------------------------------------------------------------------
 ; Animation script - Tails' tails

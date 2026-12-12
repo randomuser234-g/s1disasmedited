@@ -256,17 +256,21 @@ Solid_Ignore:
 	beq.s	Solid_Debug	; if not, branch
 	cmpi.b	#id_Roll,obAnim(a1)	;is sonic rolling?
 	beq.s	Solid_NotPushing	;if yes, don't push
+	cmpi.b	#id_DropDash,obAnim(a1)	;is sonic dropdashing?
+	beq.s	Solid_NotPushing	;if yes, don't push
 	if FixBugs
 		; Fix the Walk-Jump bug
 		; https://info.sonicretro.org/SCHG_How-to:Fix_the_Walk-Jump_Bug_in_Sonic_1
 		move.b	obAnim(a1),d4		; get Sonic's current animation
 		cmpi.b	#id_Roll,d4		; is Sonic in his jumping/rolling animation?
 		beq.s	Solid_NotPushing	; if so, branch
+		cmpi.b	#id_DropDash,d4		; is Sonic in his dropdashing animation?	;added
+		beq.s	Solid_NotPushing	; if so, branch
 		cmpi.b	#id_Drown,d4		; is Sonic in his drowning animation?
 		beq.s	Solid_NotPushing	; if so, branch
 		cmpi.b	#id_Hurt,d4		; is Sonic in his hurt animation?
 		beq.s	Solid_NotPushing	; if so, branch
-		cmpi.b	#id_Fly,d4		; is Tails in his flying animation?
+		cmpi.b	#id_Fly,d4		; is Tails in his flying animation?		;added
 		beq.s	Solid_NotPushing	; if so, branch
 	endif
 		move.w	#id_Run,obAnim(a1) ; use running animation

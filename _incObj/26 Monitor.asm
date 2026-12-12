@@ -131,6 +131,8 @@ SolidObject_Monitor_Sonic:
 	beq.s	.nocol	; if yes, branch
 	cmpi.b	#id_Roll,obAnim(a1)		; is Sonic spinning?
 	beq.s	.nocol	; if yes, branch
+	cmpi.b	#id_DropDash,obAnim(a1)		; is Sonic dropdashing?
+	beq.s	.nocol	; if yes, branch
 	bra.w	Solid_ChkEnter		; if not, branch
 .nocol:
 	rts

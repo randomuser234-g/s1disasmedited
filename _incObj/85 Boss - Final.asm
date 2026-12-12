@@ -198,9 +198,11 @@ loc_19F48:
 
 loc_19F50:
 		addq.w	#7,(v_random).w
-		cmpi.b	#id_Roll,obAnim(a1)
-		beq.s	.validhit
-		cmpi.b	#id_Glide,obAnim(a1)	;is gliding?
+		cmpi.b	#id_Roll,obAnim(a1)	;is Sonic rolling?
+		beq.s	.validhit		;if yes, hit
+		cmpi.b	#id_DropDash,obAnim(a1)	;is Sonic dropdashing?
+		beq.s	.validhit		;if yes, hit
+		cmpi.b	#id_Glide,obAnim(a1)	;is Knuckles gliding?
 		beq.s	.validhitwhilegliding	;if yes, hit
 		rts				;otherwise don't hit	;originally branch to loc_19F48
 	.validhitwhilegliding:
