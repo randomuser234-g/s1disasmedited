@@ -50,6 +50,7 @@ ptr_Swim:	dc.w SonAni_Swim-Ani_Sonic
 ptr_SwimUp:	dc.w SonAni_SwimUp-Ani_Sonic
 ptr_SwimCarry:	dc.w SonAni_SwimCarry-Ani_Sonic
 ptr_SwimTired:	dc.w SonAni_SwimTired-Ani_Sonic
+ptr_DropDash:	dc.w SonAni_DropDash-Ani_Sonic
 
 SonAni_Walk:	dc.b $FF, fr_Walk13, fr_Walk14,	fr_Walk15, fr_Walk16, fr_Walk11, fr_Walk12, afEnd
 		even
@@ -152,6 +153,8 @@ SonAni_SwimCarry:	dc.b 7, $3C, $3F, afEnd
 		even
 SonAni_SwimTired:	dc.b 7, $3C, $3F, afEnd
 		even
+SonAni_DropDash:	dc.b 7,  fr_Roll5,  fr_Roll5,  fr_Roll5,  fr_Roll5,  fr_Roll5,     afEnd, afEnd
+		even
 
 id_Walk:	equ (ptr_Walk-Ani_Sonic)/2	; 0
 id_Run:		equ (ptr_Run-Ani_Sonic)/2	; 1
@@ -200,56 +203,58 @@ id_Swim:	equ (ptr_Swim-Ani_Sonic)/2	; $2B
 id_SwimUp:	equ (ptr_SwimUp-Ani_Sonic)/2	; $2C
 id_SwimCarry:	equ (ptr_SwimCarry-Ani_Sonic)/2	; $2D
 id_SwimTired:	equ (ptr_SwimTired-Ani_Sonic)/2	; $2E
+id_DropDash:	equ (ptr_DropDash-Ani_Sonic)/2	; $2F
 ;---------------------------------------------------------------------------------------------------------
 Ani_SuperSonic:
 
-ptrSS_Walk:	dc.w SupSonAni_Walk-Ani_SuperSonic
-ptrSS_Run:	dc.w SupSonAni_Run-Ani_SuperSonic
-ptrSS_Roll:	dc.w SupSonAni_Roll-Ani_SuperSonic
-ptrSS_Roll2:	dc.w SupSonAni_Roll2-Ani_SuperSonic
-ptrSS_Push:	dc.w SupSonAni_Push-Ani_SuperSonic
-ptrSS_Wait:	dc.w SupSonAni_Wait-Ani_SuperSonic
-ptrSS_Balance:	dc.w SupSonAni_Balance-Ani_SuperSonic
-ptrSS_LookUp:	dc.w SupSonAni_LookUp-Ani_SuperSonic
-ptrSS_Duck:	dc.w SupSonAni_Duck-Ani_SuperSonic
-ptrSS_Warp1:	dc.w SupSonAni_Warp1-Ani_SuperSonic
-ptrSS_Warp2:	dc.w SupSonAni_Warp2-Ani_SuperSonic
-ptrSS_Warp3:	dc.w SupSonAni_Warp3-Ani_SuperSonic
-ptrSS_Warp4:	dc.w SupSonAni_Warp4-Ani_SuperSonic
-ptrSS_Stop:	dc.w SupSonAni_Stop-Ani_SuperSonic
-ptrSS_Float1:	dc.w SupSonAni_Float1-Ani_SuperSonic
-ptrSS_Float2:	dc.w SupSonAni_Float2-Ani_SuperSonic
-ptrSS_Spring:	dc.w SupSonAni_Spring-Ani_SuperSonic
-ptrSS_Hang:	dc.w SupSonAni_Hang-Ani_SuperSonic
-ptrSS_Leap1:	dc.w SupSonAni_Leap1-Ani_SuperSonic
-ptrSS_Leap2:	dc.w SupSonAni_Leap2-Ani_SuperSonic
-ptrSS_Surf:	dc.w SupSonAni_Surf-Ani_SuperSonic
-ptrSS_GetAir:	dc.w SupSonAni_GetAir-Ani_SuperSonic
-ptrSS_Burnt:	dc.w SupSonAni_Burnt-Ani_SuperSonic
-ptrSS_Drown:	dc.w SupSonAni_Drown-Ani_SuperSonic
-ptrSS_Death:	dc.w SupSonAni_Death-Ani_SuperSonic
-ptrSS_Shrink:	dc.w SupSonAni_Shrink-Ani_SuperSonic
-ptrSS_Hurt:	dc.w SupSonAni_Hurt-Ani_SuperSonic
-ptrSS_WaterSlide:	dc.w SupSonAni_WaterSlide-Ani_SuperSonic
-ptrSS_Null:	dc.w SupSonAni_Null-Ani_SuperSonic
-ptrSS_Float3:	dc.w SupSonAni_Float3-Ani_SuperSonic
-ptrSS_Float4:	dc.w SupSonAni_Float4-Ani_SuperSonic
-ptrSS_SpinDash:	dc.w SupSonAni_SpinDash-Ani_SuperSonic
-ptrSS_RunFast:	dc.w SupSonAni_RunFast-Ani_SuperSonic
-ptrSS_Fly:	dc.w SupSonAni_Fly-Ani_SuperSonic
-ptrSS_Transform:	dc.w SupSonAni_Transform-Ani_SuperSonic
-ptrSS_Glide:	dc.w SupSonAni_Glide-Ani_SuperSonic
-ptrSS_FallFromGlide:	dc.w SupSonAni_FallFromGlide-Ani_SuperSonic
-ptrSS_HangFromTails:	dc.w SupSonAni_HangFromTails-Ani_SuperSonic
-ptrSS_LandFromGlide:	dc.w SonAni_LandFromGlide-Ani_SuperSonic
-ptrSS_Carry:	dc.w SonAni_Carry-Ani_SuperSonic
-ptrSS_CarryUp:	dc.w SonAni_CarryUp-Ani_SuperSonic	
-ptrSS_FlyTired:	dc.w SonAni_FlyTired-Ani_SuperSonic
-ptrSS_CarryTired:	dc.w SonAni_CarryTired-Ani_SuperSonic
-ptrSS_Swim:	dc.w SonAni_Swim-Ani_SuperSonic
-ptrSS_SwimUp:	dc.w SonAni_SwimUp-Ani_SuperSonic
-ptrSS_SwimCarry:	dc.w SonAni_SwimCarry-Ani_SuperSonic
-ptrSS_SwimTired:	dc.w SonAni_SwimTired-Ani_SuperSonic
+	dc.w SupSonAni_Walk-Ani_SuperSonic
+	dc.w SupSonAni_Run-Ani_SuperSonic
+	dc.w SupSonAni_Roll-Ani_SuperSonic
+	dc.w SupSonAni_Roll2-Ani_SuperSonic
+	dc.w SupSonAni_Push-Ani_SuperSonic
+	dc.w SupSonAni_Wait-Ani_SuperSonic
+	dc.w SupSonAni_Balance-Ani_SuperSonic
+	dc.w SupSonAni_LookUp-Ani_SuperSonic
+	dc.w SupSonAni_Duck-Ani_SuperSonic
+	dc.w SupSonAni_Warp1-Ani_SuperSonic
+	dc.w SupSonAni_Warp2-Ani_SuperSonic
+	dc.w SupSonAni_Warp3-Ani_SuperSonic
+	dc.w SupSonAni_Warp4-Ani_SuperSonic
+	dc.w SupSonAni_Stop-Ani_SuperSonic
+	dc.w SupSonAni_Float1-Ani_SuperSonic
+	dc.w SupSonAni_Float2-Ani_SuperSonic
+	dc.w SupSonAni_Spring-Ani_SuperSonic
+	dc.w SupSonAni_Hang-Ani_SuperSonic
+	dc.w SupSonAni_Leap1-Ani_SuperSonic
+	dc.w SupSonAni_Leap2-Ani_SuperSonic
+	dc.w SupSonAni_Surf-Ani_SuperSonic
+	dc.w SupSonAni_GetAir-Ani_SuperSonic
+	dc.w SupSonAni_Burnt-Ani_SuperSonic
+	dc.w SupSonAni_Drown-Ani_SuperSonic
+	dc.w SupSonAni_Death-Ani_SuperSonic
+	dc.w SupSonAni_Shrink-Ani_SuperSonic
+	dc.w SupSonAni_Hurt-Ani_SuperSonic
+	dc.w SupSonAni_WaterSlide-Ani_SuperSonic
+	dc.w SupSonAni_Null-Ani_SuperSonic
+	dc.w SupSonAni_Float3-Ani_SuperSonic
+	dc.w SupSonAni_Float4-Ani_SuperSonic
+	dc.w SupSonAni_SpinDash-Ani_SuperSonic
+	dc.w SupSonAni_RunFast-Ani_SuperSonic
+	dc.w SupSonAni_Fly-Ani_SuperSonic
+	dc.w SupSonAni_Transform-Ani_SuperSonic
+	dc.w SupSonAni_Glide-Ani_SuperSonic
+	dc.w SupSonAni_FallFromGlide-Ani_SuperSonic
+	dc.w SupSonAni_HangFromTails-Ani_SuperSonic
+	dc.w SonAni_LandFromGlide-Ani_SuperSonic
+	dc.w SonAni_Carry-Ani_SuperSonic
+	dc.w SonAni_CarryUp-Ani_SuperSonic	
+	dc.w SonAni_FlyTired-Ani_SuperSonic
+	dc.w SonAni_CarryTired-Ani_SuperSonic
+	dc.w SonAni_Swim-Ani_SuperSonic
+	dc.w SonAni_SwimUp-Ani_SuperSonic
+	dc.w SonAni_SwimCarry-Ani_SuperSonic
+	dc.w SonAni_SwimTired-Ani_SuperSonic
+	dc.w SonAni_DropDash-Ani_SuperSonic
 
 SupSonAni_Walk:	dc.b $FF,$70,$71,$72,$73,$74,$75,$FF,$FF,$FF
 		even
@@ -336,50 +341,3 @@ SupSonAni_HangFromTails:
 		dc.b $B, $A3, $A4, $A5, $A6, $A7, $A6, $A5, $A4, afEnd
 		even
 
-idSS_Walk:	equ (ptr_Walk-Ani_SuperSonic)/2	; 0
-idSS_Run:		equ (ptr_Run-Ani_SuperSonic)/2	; 1
-idSS_Roll:	equ (ptr_Roll-Ani_SuperSonic)/2	; 2
-idSS_Roll2:	equ (ptr_Roll2-Ani_SuperSonic)/2	; 3
-idSS_Push:	equ (ptr_Push-Ani_SuperSonic)/2	; 4
-idSS_Wait:	equ (ptr_Wait-Ani_SuperSonic)/2	; 5
-idSS_Balance:	equ (ptr_Balance-Ani_SuperSonic)/2	; 6
-idSS_LookUp:	equ (ptr_LookUp-Ani_SuperSonic)/2	; 7
-idSS_Duck:	equ (ptr_Duck-Ani_SuperSonic)/2	; 8
-idSS_Warp1:	equ (ptr_Warp1-Ani_SuperSonic)/2	; 9
-idSS_Warp2:	equ (ptr_Warp2-Ani_SuperSonic)/2	; $A
-idSS_Warp3:	equ (ptr_Warp3-Ani_SuperSonic)/2	; $B
-idSS_Warp4:	equ (ptr_Warp4-Ani_SuperSonic)/2	; $C
-idSS_Stop:	equ (ptr_Stop-Ani_SuperSonic)/2	; $D
-idSS_Float1:	equ (ptr_Float1-Ani_SuperSonic)/2	; $E
-idSS_Float2:	equ (ptr_Float2-Ani_SuperSonic)/2	; $F
-idSS_Spring:	equ (ptr_Spring-Ani_SuperSonic)/2	; $10
-idSS_Hang:	equ (ptr_Hang-Ani_SuperSonic)/2	; $11
-idSS_Leap1:	equ (ptr_Leap1-Ani_SuperSonic)/2	; $12
-idSS_Leap2:	equ (ptr_Leap2-Ani_SuperSonic)/2	; $13
-idSS_Surf:	equ (ptr_Surf-Ani_SuperSonic)/2	; $14
-idSS_GetAir:	equ (ptr_GetAir-Ani_SuperSonic)/2	; $15
-idSS_Burnt:	equ (ptr_Burnt-Ani_SuperSonic)/2	; $16
-idSS_Drown:	equ (ptr_Drown-Ani_SuperSonic)/2	; $17
-idSS_Death:	equ (ptr_Death-Ani_SuperSonic)/2	; $18
-idSS_Shrink:	equ (ptr_Shrink-Ani_SuperSonic)/2	; $19
-idSS_Hurt:	equ (ptr_Hurt-Ani_SuperSonic)/2	; $1A
-idSS_WaterSlide:	equ (ptr_WaterSlide-Ani_SuperSonic)/2 ; $1B
-idSS_Null:	equ (ptr_Null-Ani_SuperSonic)/2	; $1C
-idSS_Float3:	equ (ptr_Float3-Ani_SuperSonic)/2	; $1D
-idSS_Float4:	equ (ptr_Float4-Ani_SuperSonic)/2	; $1E
-idSS_SpinDash:	equ (ptr_SpinDash-Ani_SuperSonic)/2	; $1F
-idSS_RunFast:	equ (ptr_RunFast-Ani_SuperSonic)/2	; $20
-idSS_Fly:		equ (ptr_Fly-Ani_SuperSonic)/2	; $21
-idSS_Transform:		equ (ptr_Transform-Ani_SuperSonic)/2	; $22
-idSS_Glide:		equ (ptr_Glide-Ani_SuperSonic)/2	; $23
-idSS_FallFromGlide:		equ (ptr_FallFromGlide-Ani_SuperSonic)/2	; $24
-idSS_HangFromTails:		equ (ptr_HangFromTails-Ani_SuperSonic)/2	; $25
-idSS_LandFromGlide:		equ (ptr_LandFromGlide-Ani_Sonic)/2	; $26
-idSS_Carry:	equ (ptr_Carry-Ani_Sonic)/2	; $27
-idSS_CarryUp:	equ (ptr_CarryUp-Ani_Sonic)/2	; $28
-idSS_FlyTired:	equ (ptr_FlyTired-Ani_Sonic)/2	; $29
-idSS_CarryTired:	equ (ptr_CarryTired-Ani_Sonic)/2	; $2A
-idSS_Swim:	equ (ptr_Swim-Ani_Sonic)/2	; $2B
-idSS_SwimUp:	equ (ptr_SwimUp-Ani_Sonic)/2	; $2C
-idSS_SwimCarry:	equ (ptr_SwimCarry-Ani_Sonic)/2	; $2D
-idSS_SwimTired:	equ (ptr_SwimTired-Ani_Sonic)/2	; $2E

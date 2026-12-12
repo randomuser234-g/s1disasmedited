@@ -3,53 +3,54 @@
 ; ---------------------------------------------------------------------------
 Ani_Knuckles:
 
-ptr_WalkKnuckles:	dc.w KnucklesAni_Walk-Ani_Knuckles
-ptr_RunKnuckles:	dc.w KnucklesAni_Run-Ani_Knuckles
-ptr_RollKnuckles:	dc.w KnucklesAni_Roll-Ani_Knuckles
-ptr_Roll2Knuckles:	dc.w KnucklesAni_Roll2-Ani_Knuckles
-ptr_PushKnuckles:	dc.w KnucklesAni_Push-Ani_Knuckles
-ptr_WaitKnuckles:	dc.w KnucklesAni_Wait-Ani_Knuckles
-ptr_BalanceKnuckles:	dc.w KnucklesAni_Balance-Ani_Knuckles
-ptr_LookUpKnuckles:	dc.w KnucklesAni_LookUp-Ani_Knuckles
-ptr_DuckKnuckles:	dc.w KnucklesAni_Duck-Ani_Knuckles
-ptr_Warp1Knuckles:	dc.w KnucklesAni_Warp1-Ani_Knuckles
-ptr_Warp2Knuckles:	dc.w KnucklesAni_Warp2-Ani_Knuckles
-ptr_Warp3Knuckles:	dc.w KnucklesAni_Warp3-Ani_Knuckles
-ptr_Warp4Knuckles:	dc.w KnucklesAni_Warp4-Ani_Knuckles
-ptr_StopKnuckles:	dc.w KnucklesAni_Stop-Ani_Knuckles
-ptr_Float1Knuckles:	dc.w KnucklesAni_Float1-Ani_Knuckles
-ptr_Float2Knuckles:	dc.w KnucklesAni_Float2-Ani_Knuckles
-ptr_SpringKnuckles:	dc.w KnucklesAni_Spring-Ani_Knuckles
-ptr_HangKnuckles:	dc.w KnucklesAni_Hang-Ani_Knuckles
-ptr_Leap1Knuckles:	dc.w KnucklesAni_Leap1-Ani_Knuckles
-ptr_Leap2Knuckles:	dc.w KnucklesAni_Leap2-Ani_Knuckles
-ptr_SurfKnuckles:	dc.w KnucklesAni_Surf-Ani_Knuckles
-ptr_GetAirKnuckles:	dc.w KnucklesAni_GetAir-Ani_Knuckles
-ptr_BurntKnuckles:	dc.w KnucklesAni_Burnt-Ani_Knuckles
-ptr_DrownKnuckles:	dc.w KnucklesAni_Drown-Ani_Knuckles
-ptr_DeathKnuckles:	dc.w KnucklesAni_Death-Ani_Knuckles
-ptr_ShrinkKnuckles:	dc.w KnucklesAni_Shrink-Ani_Knuckles
-ptr_HurtKnuckles:	dc.w KnucklesAni_Hurt-Ani_Knuckles
-ptr_WaterSlideKnuckles:	dc.w KnucklesAni_WaterSlide-Ani_Knuckles
-ptr_NullKnuckles:	dc.w KnucklesAni_Null-Ani_Knuckles
-ptr_Float3Knuckles:	dc.w KnucklesAni_Float3-Ani_Knuckles
-ptr_Float4Knuckles:	dc.w KnucklesAni_Float4-Ani_Knuckles
-ptr_SpinDashKnuckles:	dc.w KnucklesAni_SpinDash-Ani_Knuckles
-ptr_RunFastKnuckles:	dc.w KnucklesAni_RunFast-Ani_Knuckles
-ptr_FlyKnuckles:	dc.w KnucklesAni_Fly-Ani_Knuckles
-ptr_TransformKnuckles:	dc.w KnucklesAni_Transform-Ani_Knuckles
-ptr_GlideKnuckles:	dc.w KnucklesAni_Glide-Ani_Knuckles
-ptr_FallFromGlideKnuckles:	dc.w KnucklesAni_FallFromGlide-Ani_Knuckles
-ptr_HangFromTailsKnuckles:	dc.w KnucklesAni_HangFromTails-Ani_Knuckles
-ptr_LandFromGlideKnuckles:	dc.w KnucklesAni_LandFromGlide-Ani_Knuckles
-ptr_CarryKnuckles:	dc.w KnucklesAni_Carry-Ani_Knuckles
-ptr_CarryUpKnuckles:	dc.w KnucklesAni_CarryUp-Ani_Knuckles	
-ptr_FlyTiredKnuckles:	dc.w KnucklesAni_FlyTired-Ani_Knuckles
-ptr_CarryTiredKnuckles:	dc.w KnucklesAni_CarryTired-Ani_Knuckles
-ptr_SwimKnuckles:	dc.w KnucklesAni_Swim-Ani_Knuckles
-ptr_SwimUpKnuckles:	dc.w KnucklesAni_SwimUp-Ani_Knuckles
-ptr_SwimCarryKnuckles:	dc.w KnucklesAni_SwimCarry-Ani_Knuckles
-ptr_SwimTiredKnuckles:	dc.w KnucklesAni_SwimTired-Ani_Knuckles
+	dc.w KnucklesAni_Walk-Ani_Knuckles
+	dc.w KnucklesAni_Run-Ani_Knuckles
+	dc.w KnucklesAni_Roll-Ani_Knuckles
+	dc.w KnucklesAni_Roll2-Ani_Knuckles
+	dc.w KnucklesAni_Push-Ani_Knuckles
+	dc.w KnucklesAni_Wait-Ani_Knuckles
+	dc.w KnucklesAni_Balance-Ani_Knuckles
+	dc.w KnucklesAni_LookUp-Ani_Knuckles
+	dc.w KnucklesAni_Duck-Ani_Knuckles
+	dc.w KnucklesAni_Warp1-Ani_Knuckles
+	dc.w KnucklesAni_Warp2-Ani_Knuckles
+	dc.w KnucklesAni_Warp3-Ani_Knuckles
+	dc.w KnucklesAni_Warp4-Ani_Knuckles
+	dc.w KnucklesAni_Stop-Ani_Knuckles
+	dc.w KnucklesAni_Float1-Ani_Knuckles
+	dc.w KnucklesAni_Float2-Ani_Knuckles
+	dc.w KnucklesAni_Spring-Ani_Knuckles
+	dc.w KnucklesAni_Hang-Ani_Knuckles
+	dc.w KnucklesAni_Leap1-Ani_Knuckles
+	dc.w KnucklesAni_Leap2-Ani_Knuckles
+	dc.w KnucklesAni_Surf-Ani_Knuckles
+	dc.w KnucklesAni_GetAir-Ani_Knuckles
+	dc.w KnucklesAni_Burnt-Ani_Knuckles
+	dc.w KnucklesAni_Drown-Ani_Knuckles
+	dc.w KnucklesAni_Death-Ani_Knuckles
+	dc.w KnucklesAni_Shrink-Ani_Knuckles
+	dc.w KnucklesAni_Hurt-Ani_Knuckles
+	dc.w KnucklesAni_WaterSlide-Ani_Knuckles
+	dc.w KnucklesAni_Null-Ani_Knuckles
+	dc.w KnucklesAni_Float3-Ani_Knuckles
+	dc.w KnucklesAni_Float4-Ani_Knuckles
+	dc.w KnucklesAni_SpinDash-Ani_Knuckles
+	dc.w KnucklesAni_RunFast-Ani_Knuckles
+	dc.w KnucklesAni_Fly-Ani_Knuckles
+	dc.w KnucklesAni_Transform-Ani_Knuckles
+	dc.w KnucklesAni_Glide-Ani_Knuckles
+	dc.w KnucklesAni_FallFromGlide-Ani_Knuckles
+	dc.w KnucklesAni_HangFromTails-Ani_Knuckles
+	dc.w KnucklesAni_LandFromGlide-Ani_Knuckles
+	dc.w KnucklesAni_Carry-Ani_Knuckles
+	dc.w KnucklesAni_CarryUp-Ani_Knuckles	
+	dc.w KnucklesAni_FlyTired-Ani_Knuckles
+	dc.w KnucklesAni_CarryTired-Ani_Knuckles
+	dc.w KnucklesAni_Swim-Ani_Knuckles
+	dc.w KnucklesAni_SwimUp-Ani_Knuckles
+	dc.w KnucklesAni_SwimCarry-Ani_Knuckles
+	dc.w KnucklesAni_SwimTired-Ani_Knuckles
+	dc.w KnucklesAni_DropDash-Ani_Knuckles
 
 KnucklesAni_Walk:	dc.b $FF,  7,	8,  1,	2,  3,	4,  5,	6, afEnd
 		even
@@ -160,53 +161,6 @@ KnucklesAni_SwimCarry:	dc.b 7, $C0, $C0, afEnd,afEnd,afEnd,afEnd,afEnd
 		even
 KnucklesAni_SwimTired:	dc.b 7, $C0, $C0, afEnd,afEnd,afEnd,afEnd,afEnd
 		even
+KnucklesAni_DropDash:	dc.b 7,  $9A,  $9A,  $9A,  $9A,  $9A, afEnd, afEnd
+		even
 
-
-id_WalkKnuckles:	equ (ptr_WalkKnuckles-Ani_Knuckles)/2	; 0
-id_RunKnuckles:		equ (ptr_RunKnuckles-Ani_Knuckles)/2	; 1
-id_RollKnuckles:	equ (ptr_RollKnuckles-Ani_Knuckles)/2	; 2
-id_Roll2Knuckles:	equ (ptr_Roll2Knuckles-Ani_Knuckles)/2	; 3
-id_PushKnuckles:	equ (ptr_PushKnuckles-Ani_Knuckles)/2	; 4
-id_WaitKnuckles:	equ (ptr_WaitKnuckles-Ani_Knuckles)/2	; 5
-id_BalanceKnuckles:	equ (ptr_BalanceKnuckles-Ani_Knuckles)/2	; 6
-id_LookUpKnuckles:	equ (ptr_LookUpKnuckles-Ani_Knuckles)/2	; 7
-id_DuckKnuckles:	equ (ptr_DuckKnuckles-Ani_Knuckles)/2	; 8
-id_Warp1Knuckles:	equ (ptr_Warp1Knuckles-Ani_Knuckles)/2	; 9
-id_Warp2Knuckles:	equ (ptr_Warp2Knuckles-Ani_Knuckles)/2	; $A
-id_Warp3Knuckles:	equ (ptr_Warp3Knuckles-Ani_Knuckles)/2	; $B
-id_Warp4Knuckles:	equ (ptr_Warp4Knuckles-Ani_Knuckles)/2	; $C
-id_StopKnuckles:	equ (ptr_StopKnuckles-Ani_Knuckles)/2	; $D
-id_Float1Knuckles:	equ (ptr_Float1Knuckles-Ani_Knuckles)/2	; $E
-id_Float2Knuckles:	equ (ptr_Float2Knuckles-Ani_Knuckles)/2	; $F
-id_SpringKnuckles:	equ (ptr_SpringKnuckles-Ani_Knuckles)/2	; $10
-id_HangKnuckles:	equ (ptr_HangKnuckles-Ani_Knuckles)/2	; $11
-id_Leap1Knuckles:	equ (ptr_Leap1Knuckles-Ani_Knuckles)/2	; $12
-id_Leap2Knuckles:	equ (ptr_Leap2Knuckles-Ani_Knuckles)/2	; $13
-id_SurfKnuckles:	equ (ptr_SurfKnuckles-Ani_Knuckles)/2	; $14
-id_GetAirKnuckles:	equ (ptr_GetAirKnuckles-Ani_Knuckles)/2	; $15
-id_BurntKnuckles:	equ (ptr_BurntKnuckles-Ani_Knuckles)/2	; $16
-id_DrownKnuckles:	equ (ptr_DrownKnuckles-Ani_Knuckles)/2	; $17
-id_DeathKnuckles:	equ (ptr_DeathKnuckles-Ani_Knuckles)/2	; $18
-id_ShrinkKnuckles:	equ (ptr_ShrinkKnuckles-Ani_Knuckles)/2	; $19
-id_HurtKnuckles:	equ (ptr_HurtKnuckles-Ani_Knuckles)/2	; $1A
-id_WaterSlideKnuckles:	equ (ptr_WaterSlideKnuckles-Ani_Knuckles)/2 ; $1B
-id_NullKnuckles:	equ (ptr_NullKnuckles-Ani_Knuckles)/2	; $1C
-id_Float3Knuckles:	equ (ptr_Float3Knuckles-Ani_Knuckles)/2	; $1D
-id_Float4Knuckles:	equ (ptr_Float4Knuckles-Ani_Knuckles)/2	; $1E
-id_SpinDashKnuckles:	equ (ptr_SpinDashKnuckles-Ani_Knuckles)/2	; $1F
-id_RunFastKnuckles:	equ (ptr_RunFastKnuckles-Ani_Knuckles)/2	; $20
-id_FlyKnuckles:		equ (ptr_FlyKnuckles-Ani_Knuckles)/2	; $21
-id_TransformKnuckles:		equ (ptr_TransformKnuckles-Ani_Knuckles)/2	; $22
-id_GlideKnuckles:	equ (ptr_GlideKnuckles-Ani_Knuckles)/2	; $23
-id_FallFromGlideKnuckles:	equ (ptr_FallFromGlideKnuckles-Ani_Knuckles)/2	; $24
-id_HangFromTailsKnuckles:	equ (ptr_HangFromTailsKnuckles-Ani_Knuckles)/2	; $25
-id_LandFromGlideKnuckles:	equ (ptr_LandFromGlideKnuckles-Ani_Knuckles)/2	; $25
-id_CarryKnuckles:	equ (ptr_CarryKnuckles-Ani_Knuckles)/2	; $27
-id_CarryUpKnuckles:	equ (ptr_CarryUpKnuckles-Ani_Knuckles)/2	; $28
-id_FlyTiredKnuckles:	equ (ptr_FlyTiredKnuckles-Ani_Knuckles)/2	; $29
-id_CarryTiredKnuckles:	equ (ptr_CarryTiredKnuckles-Ani_Knuckles)/2	; $2A
-id_SwimKnuckles:	equ (ptr_SwimKnuckles-Ani_Knuckles)/2	; $2B
-id_SwimUpKnuckles:	equ (ptr_SwimUpKnuckles-Ani_Knuckles)/2	; $2C
-id_SwimCarryKnuckles:	equ (ptr_SwimCarryKnuckles-Ani_Knuckles)/2	; $2D
-id_SwimTiredKnuckles:	equ (ptr_SwimTiredKnuckles-Ani_Knuckles)/2	; $2E
-;---------------------------------------------------------------------------------------------------------
