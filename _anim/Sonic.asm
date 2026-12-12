@@ -153,7 +153,7 @@ SonAni_SwimCarry:	dc.b 7, $3C, $3F, afEnd
 		even
 SonAni_SwimTired:	dc.b 7, $3C, $3F, afEnd
 		even
-SonAni_DropDash:	dc.b 7,  fr_Roll5,  fr_Roll5,  fr_Roll5,  fr_Roll5,  fr_Roll5,     afEnd, afEnd
+SonAni_DropDash:	dc.b 7,  fr_Roll5,  $35,  fr_Roll5,  $33,  afEnd,     afEnd, afEnd
 		even
 
 id_Walk:	equ (ptr_Walk-Ani_Sonic)/2	; 0
