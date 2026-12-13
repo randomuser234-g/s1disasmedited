@@ -2162,8 +2162,8 @@ Sonic_SwitchToPartner:
 		bne.w	.noswitch			;if yes, don't switch
 		cmpa.w	#v_player,a0			;is P1 initiating the switch
 		bne.w	.noswitch			;if not, don't switch
-		tst.b	(v_havepartner).w		;is partner toggled?
-		beq.w	.noswitch			;if not, don't switch
+		;tst.b	(v_havepartner).w		;is partner toggled?
+		;beq.w	.noswitch			;if not, don't switch
 
 		tst.b	(f_playerctrl).w		;is Sonic frozen?
 		bne.s	.noswitch			;if yes, don't switch

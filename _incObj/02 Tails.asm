@@ -876,18 +876,26 @@ Tails_MdJump:	;flying thing here
                 bsr     Tails_LevelBound                  ; Offset_0x00E17C
                 jsr     (SpeedToPos)                           ; Offset_0x01111E
                 bsr     Tails_JumpAngle                        ; Offset_0x00E590
-                movem.l A4-A6, -(A7)
+                ;movem.l A4-A6, -(A7)
                 bsr     Tails_Floor                            ; Offset_0x00E5F0
-                movem.l (A7)+, A4-A6
+                ;movem.l (A7)+, A4-A6
 		;where carrying sonic data would be
 		cmpa.w	#v_player,a0	;is Tails player 1?
-		beq.w	.dontflysonic	;if yes, don't fly sonic
+		beq.w	.carryp2	;if yes, don't fly sonic
 		lea	(v_player).w,a1 ; a1=character
-		move.w	(v_jpadhold1p2).w,d0
+		move.w	(v_jpadhold1).w,d2			;was d0
 		jsr	Tails_CarrySonic
 		tst.w	(v_tailscontrol).w	; if CPU has control
 		bne.w	.dontflysonic		; (if not, branch)
 		rts
+.carryp2:
+		tst.b	(v_player2+obID).w			;does a p2 exist?
+		beq.s	.dontflysonic				;if not, don't fly sonic
+		cmpi.b	#id_KnucklesPlayer,(v_player2+obID).w	;is a valid player? (Sonic,Tails,Knux)
+		bgt.s	.dontflysonic				;if not, don't fly sonic
+		lea	(v_player2).w,a1 ; a1=character
+		move.w	(v_jpadhold1p2).w,d2			;was d0
+		jsr	Tails_CarrySonic
 	.dontflysonic:
 	btst	#bitDn,(v_jpadpress2p2).w ; is down being pressed?
 	beq.s	.end	; if not, branch

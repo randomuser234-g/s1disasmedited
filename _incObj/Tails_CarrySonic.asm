@@ -65,8 +65,6 @@ Tails_CarrySonic:
 .notairborne:
 	bset	#1,obStatus(a1)		;try to copy being in the air
 .afteraircheck:
-	clr.w	obVelX(a1)
-	clr.w	obVelY(a1)
 	clr.w	obInertia(a1)
 	move.w	obX(a0),obX(a1)
 	move.w	obY(a0),obY(a1)
@@ -76,8 +74,16 @@ Tails_CarrySonic:
 	move.b	#id_HangFromTails,obAnim(a1)
 	move.b	#1,(f_tailscarrysonic).w
 	move.b	#0,(v_tailscpujump).w
-	btst	#bitDn,(v_jpadpress2).w ; is down being pressed?
-	beq.s	.end	; if not, branch
+	;cmpa.w	#v_player,a1		;is player 1?
+	;bne.s	.player2letgo		;if not, check for player 2
+	;btst	#bitDn,(v_jpadpress2).w ; is down being pressed?
+	;bne.s	.letgo	; if not, branch
+	;rts
+.player2letgo:
+	btst	#bitDn,d2			;(v_jpadpress2p2).w ; is down being pressed?
+	bne.s	.letgo	; if not, branch
+	rts
+.letgo
 ;bug forgot to put obAnim and it moved object 2 "tails" into p1 turning sonic into tails
 	move.b	#id_Roll,obAnim(a1) ; use "jumping" animation
 	move.b	#id_Roll,obAnim(a0) ; use "jumping" animation, flight cancel

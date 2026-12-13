@@ -99,6 +99,7 @@ Spring_BounceUp:
 .sonicdoublejump:
 		clr.b	(f_doublejump).w
 .afterdoublejumpclr:
+		clr.b	(f_tailscarrysonic).w
 		addq.b	#2,obRoutine(a0)
 		addq.w	#8,obY(a1)
 		move.w	spring_pow(a0),obVelY(a1) ; move Sonic upwards
