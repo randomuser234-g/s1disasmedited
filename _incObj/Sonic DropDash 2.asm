@@ -1,4 +1,6 @@
 Sonic_DropDash:
+		tst.w	(f_demo).w		;is a demo playing? 
+		bne.w	rts_SonicDropDash		;if yes, don't fly
 		cmpi.b	#1,(v_dropdashtoggle).w	; check if dropdash toggle is 1 (indicating no dropdash)
 		beq.w	rts_SonicDropDash	;if yes, must be turned off
 		btst	#bitUp,(v_jpadhold2).w	;is holding up?

@@ -92,9 +92,9 @@ Spring_UpTails:
 ; ===========================================================================
 
 Spring_BounceUp:
-		cmpi.w	#id_TailsPlayer,obID(a1)
-		bne.s	.sonicdoublejump
-		clr.b	(f_doublejumpp2).w
+		cmpi.b	#id_TailsPlayer,obID(a1)	;is tails?
+		bne.s	.sonicdoublejump		;if not, clear sonic's doublejump
+		clr.b	(f_doublejumpp2).w		;otherwise clear tails'
 		bra.s	.afterdoublejumpclr
 .sonicdoublejump:
 		clr.b	(f_doublejump).w

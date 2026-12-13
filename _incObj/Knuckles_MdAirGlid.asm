@@ -925,8 +925,16 @@ CheckLeftWallDist_WithRadius:
 
 
 Knuckles_BeginGlide:
-	cmpi.b	#id_Transform,obAnim(a0)			; is Knuckles transforming?
-	beq.w	return_3165D2						;if yes, don't glide
+	tst.w	(f_demo).w		;is a demo playing? 
+	bne.w	return_3165D2		;if yes, don't glide
+	tst.w	(v_tailscontrol).w	;is Knuckles CPU controlled?
+	bne.s	.skipcpucheck		;if not, glide
+	cmpa.w	#v_player,a0		;is p1?
+	beq.s	.skipcpucheck		;if yes, glide
+	rts
+.skipcpucheck:
+	cmpi.b	#id_Transform,obAnim(a0)			;is Knuckles transforming?
+	beq.w	return_3165D2					;if yes, don't glide
 	btst	#bitUp,(v_jpadhold2).w	;is holding up?
 	bne.w	return_3165D2	;if yes, branch (work with calling tails to fly)
 	tst.b	(f_tailscarrysonic).w		;Is Knuckles holding onto Tails

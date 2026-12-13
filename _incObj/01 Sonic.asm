@@ -9,7 +9,7 @@ son_jumpspeed:		equ	$680				; Sonic's jump speed
 ; Obj01:
 SonicPlayer:
 		cmpa.w	#v_player,a0	;is Sonic player 1?
-		bne.w	Sonic_Normal	;if not, don't do debug mode	
+		bne.s	Sonic_Normal	;if not, don't do debug mode	
 		tst.w	(v_debuguse).w	; is debug mode being used?
 		beq.s	Sonic_Normal	; if not, branch
 		jmp	(DebugMode).l
@@ -45,9 +45,9 @@ Sonic_Main:	; Routine 0
 		move.b	#2,obPriority(a0)
 		move.b	#$18,obActWid(a0)
 		move.b	#4,obRender(a0)
-		cmpa.w	#v_player,a0	;is Tails player 1?
+		cmpa.w	#v_player,a0	;is Sonic player 1?
 		bne.w	Sonic_Control	;if not, don't set speed
-		bsr.w	Sonic_SetSpeed
+		bsr.w	Sonic_SetSpeed	;check for all speed states, set speed accordingly
 		;move.w	#son_speedmax,(v_sonspeedmax).w ; Sonic's top speed
 		;move.w	#son_acceleration,(v_sonspeedacc).w ; Sonic's acceleration
 		;move.w	#son_deceleration,(v_sonspeeddec).w ; Sonic's deceleration
@@ -71,6 +71,9 @@ Sonic_Control:	; Routine 2
 		bne.s	.noplayermove	; if yes, branch
 		move.w	(v_jpadhold1p2).w,(v_jpadhold2).w ; enable joypad control
 .noplayermove:
+		;bug, when 2P sonic present, demos desync with player 1, gameplay mostly fine
+		;end of act and ending can bug too, ending doesn't encounter it due to p2 stopping early,
+		;end of act only bugs when going to Special stage
 		bsr.w	TailsCPU_Control
 		bra.s	.p2checkiflocked
 .nodebug:
@@ -868,7 +871,7 @@ Obj01_JumpMove:
 		move.w	d0,obVelX(a0)	; change Sonic's horizontal speed
 
 Obj01_ResetScr2:
-		cmpa.w	#v_player,a0	;is Tails player 1?
+		cmpa.w	#v_player,a0	;is Sonic player 1?
 		bne.s	loc_132A4	;if not, don't touch the camera
 
 		cmpi.w	#$60,(v_lookshift).w ; is the screen in its default position?
@@ -1651,7 +1654,7 @@ Sonic_Death:	; Routine 6
 
 
 GameOver:
-	cmpa.w	#v_player,a0	;is Tails player 1?
+	cmpa.w	#v_player,a0	;is Sonic player 1?
 	beq.w	.gameover	;if not, don't end the game, just respawn player 2
 	move.b	#0,spindash_flag(a0)
 	move.w	(v_limitbtm2).w,d0
@@ -2152,12 +2155,16 @@ Sonic_LoadGfx:
 ; End of function Sonic_LoadGfx
 
 Sonic_SwitchToPartner:	
+		btst	#bitC,(v_jpadpress1).w		;did you press C?
+		beq.w	.noswitch			;if not, branch
+
+		tst.w	(f_demo).w			;is demo mode?
+		bne.w	.noswitch			;if yes, don't switch
 		cmpa.w	#v_player,a0			;is P1 initiating the switch
 		bne.w	.noswitch			;if not, don't switch
 		tst.b	(v_havepartner).w		;is partner toggled?
 		beq.w	.noswitch			;if not, don't switch
-		btst	#bitC,(v_jpadpress1).w		;did you press C?
-		beq.w	.noswitch			;if not, branch
+
 		tst.b	(f_playerctrl).w		;is Sonic frozen?
 		bne.s	.noswitch			;if yes, don't switch
 		tst.b	(f_playerctrl2).w		;is Tails frozen?
@@ -2206,8 +2213,10 @@ Sonic_SetSpeed:
 		move.w	#son_deceleration*2,(v_sonspeeddec).w	; change Sonic's deceleration
 		bra.s	.normal
 .chkshoes:
-		tst.b	(v_shoes).w
-		beq.s	.chkwater
+		tst.b	(v_shoes).w	; have speedshoes?
+		beq.s	.chkwater	; if not, check for water
+		tst.w	shoetime(a0)	; check time remaining
+		beq.s	.chkwater	; if no speedshoes time, check for water
 		move.w	#son_maxspeed*2,(v_sonspeedmax).w	; double Sonic's top speed
 		move.w	#son_acceleration*2,(v_sonspeedacc).w	; double Sonic's acceleration
 		move.w	#son_deceleration,(v_sonspeeddec).w 	; set Sonic's deceleration (same as regular)

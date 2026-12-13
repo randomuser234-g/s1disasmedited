@@ -1,4 +1,6 @@
 Tails_Flight:
+		tst.w	(f_demo).w		;is a demo playing? 
+		bne.w	rts_TailsFlight		;if yes, don't fly
 		cmpi.b	#1,(v_flighttoggle).w	; check if flight toggle is 1 (indicating no flight)
 		beq.w	rts_TailsFlight
 		cmpi.b	#id_Transform,obAnim(a0)			; is Tails transforming?

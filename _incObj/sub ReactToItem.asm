@@ -147,8 +147,6 @@ ReactToItem:
 ; ===========================================================================
 
 React_Monitor:
-		cmpi.b	#id_Glide,obAnim(a0)	;is Knuckles gliding?
-		beq.w	.breakmonitor	;if yes, break the monitor
 		tst.w	obVelY(a0)	; is Sonic moving upwards?
 		bpl.s	.movingdown	; if not, branch
 
@@ -165,6 +163,8 @@ React_Monitor:
 ; ===========================================================================
 
 .movingdown:
+		cmpi.b	#id_Glide,obAnim(a0)	;is Knuckles gliding?
+		beq.w	.dosomething	;if yes, check to break the monitor
 		cmpi.b	#id_DropDash,obAnim(a0) ; is Sonic dropdashing?
 		beq.s	.dosomething
 		cmpi.b	#id_Roll,obAnim(a0) ; is Sonic rolling/jumping?

@@ -4,6 +4,8 @@
 
 ; obj03:
 KnucklesPlayer:
+		cmpa.w	#v_player,a0	;is Knuckles player 1?
+		bne.s	Knuckles_Normal	;if not, don't do debug mode	
 		tst.w	(v_debuguse).w	; is debug mode being used?
 		beq.s	Knuckles_Normal	; if not, branch
 		jmp	(DebugMode).l
@@ -39,13 +41,18 @@ Knuckles_Main:	; Routine 0
 		move.b	#2,obPriority(a0)
 		move.b	#$18,obActWid(a0)
 		move.b	#4,obRender(a0)
-		jsr	Sonic_SetSpeed
+		cmpa.w	#v_player,a0	;is Sonic player 1?
+		bne.w	Knuckles_Control	;if not, don't set speed
+		jsr	Sonic_SetSpeed	;check for all speed states, set speed accordingly
 		;move.w	#son_maxspeed,(v_sonspeedmax).w ; Sonic's top speed
 		;move.w	#son_acceleration,(v_sonspeedacc).w ; Sonic's acceleration
 		;move.w	#son_deceleration,(v_sonspeeddec).w ; Sonic's deceleration
 
 ; obj03_Control:
 Knuckles_Control:	; Routine 2
+		cmpa.w	#v_player,a0	;is Knuckles player 1?
+		bne.w	.player2	;if not, player 2 controls
+
 		jsr	Sonic_PanCamera		; Run extended camera panning calculations	,bsr.w originally
 		tst.w	(f_debugmode).w	; is debug cheat enabled?
 		beq.s	.nodebug	; if not, branch
@@ -55,7 +62,16 @@ Knuckles_Control:	; Routine 2
 		clr.b	(f_lockctrl).w
 		rts
 ; ===========================================================================
-
+.player2:
+		tst.b	(f_lockctrlp2).w	; are controls locked?
+		bne.s	.noplayermove	; if yes, branch
+		move.w	(v_jpadhold1p2).w,(v_jpadhold2).w ; enable joypad control
+.noplayermove:
+		;bug, when 2P sonic present, demos desync with player 1, gameplay mostly fine
+		;end of act and ending can bug too, ending doesn't encounter it due to p2 stopping early,
+		;end of act only bugs when going to Special stage
+		jsr	TailsCPU_Control		;change from bsr.w
+		bra.s	.p2checkiflocked
 .nodebug:
 		tst.b	(f_lockctrl).w	; are controls locked?
 		bne.s	.ignorecontrols	; if yes, branch
@@ -66,6 +82,11 @@ Knuckles_Control:	; Routine 2
 		beq.s	.controlsnotlocked	;if not, branch
 		move.b	#0,(f_doublejump).w
 		bra.s	.ignoremodes
+.p2checkiflocked:
+		btst	#0,(f_playerctrl2).w ; are controls locked?
+		beq.s	.controlsnotlocked	;if not, branch
+		move.b	#0,(f_doublejump).w	;remove doublejump
+		bra.s	.ignoremodes		;then ignore modes
 .controlsnotlocked:
 		moveq	#0,d0
 		move.b	obStatus(a0),d0
@@ -88,8 +109,15 @@ Knuckles_Control:	; Routine 2
 
 .nowindtunnel:
 		bsr.w	Knuckles_Animate
+		cmpa.w	#v_player,a0	
+		bne.s	.player2chkctrl
 		tst.b	(f_playerctrl).w
 		bmi.s	.ignoreobjcoll
+		bra.s	.reacttoitem
+.player2chkctrl:
+		tst.b	(f_playerctrl2).w
+		bmi.s	.ignoreobjcoll
+.reacttoitem
 		jsr	(ReactToItem).l
 
 .ignoreobjcoll:
@@ -132,6 +160,9 @@ Knuckles_Display:
 		jsr	(DisplaySprite).l
 
 .chkinvincible:
+		cmpa.w	#v_player,a0	;is Knuckles player 1?
+		bne.w	.exit	;if not, don't do this
+
 		tst.b	(v_invinc).w	; does Knuckles have invincibility?
 		beq.s	.chkshoes	; if not, branch
 		tst.w	invtime(a0)	; check time remaining for invinciblity
@@ -193,17 +224,20 @@ Knuckles_Display:
 
 ; Knuckles_RecordPos:
 Knuckles_RecordPosition:
+		cmpa.w	#v_player,a0	;is Knuckles player 1?
+		bne.w	.dontrecord	;if not, do not record player position
 		move.w	(v_trackpos).w,d0
 		lea	(v_tracksonic).w,a1
 		lea	(a1,d0.w),a1
 		move.w	obX(a0),(a1)+
 		move.w	obY(a0),(a1)+
-		addq.b	#4,(v_trackbyte).w	;downwards is from Knuckles 2/3
+		addq.b	#4,(v_trackbyte).w	;downwards is from Sonic 2/3
 		lea	(v_trackstatsonic).w,a1
 		lea	(a1,d0.w),a1
 		move.w	(v_jpadhold2).w,(a1)+
-		move.b	obStatus(a0),(a1)+ ; Copies `status` AND the byte after it...
+		move.b	obStatus(a0),(a1)+ ; Copies `status` AND the byte after it... (was)
 		move.b	obGfx(a0),(a1)+
+.dontrecord:
 		rts
 ; End of function Knuckles_RecordPosition
 
@@ -229,6 +263,10 @@ Knuckles_Water:
 		bge.s	.abovewater	; if yes, branch
 		bset	#6,obStatus(a0)
 		bne.s	.exit
+
+		cmpa.w	#v_player,a0	;is Knuckles player 1?
+		bne.w	.skipspeedslow	;if not, don't set speed
+
 		jsr	ResumeMusic	;bsr.w originally
 		move.b	#id_DrownCount,(v_sonicbubbles).w ; load bubbles object from Knuckles's mouth
 		move.b	#$81,(v_sonicbubbles+obSubtype).w
@@ -253,6 +291,10 @@ Knuckles_Water:
 .abovewater:
 		bclr	#6,obStatus(a0)
 		beq.s	.exit
+
+		cmpa.w	#v_player,a0	;is Knuckles player 1?
+		bne.w	.exitwatercont	;if not, don't set speed
+
 		jsr	ResumeMusic	;bsr.w originally
 		tst.b	(v_super).w	; is Knuckles Super?
 		bne.s	.speedshoesexitwater		; if yes, branch
@@ -284,6 +326,7 @@ Knuckles_Water:
 
 ; obj03_MdNormal:
 Knuckles_MdNormal:
+		jsr	Sonic_SwitchToPartner		;added switch to p2
 		bsr.w	Knuckles_SpinDash	
 		bsr.w	Knuckles_Jump
 		bsr.w	Knuckles_SlopeResist
@@ -426,6 +469,10 @@ Knuckles_LookUp:
 		btst	#bitUp,(v_jpadhold2).w ; is up being pressed?
 		beq.s	Knuckles_Duck	; if not, branch
 		move.b	#id_LookUp,obAnim(a0) ; use "looking up" animation
+
+		cmpa.w	#v_player,a0		;is Knuckles player 1?
+		bne.w	loc_12FC2Knuckles	;if not, do not look up
+
 		cmpi.w	#$C8,(v_lookshift).w
 		beq.s	loc_12FC2Knuckles
 		addq.w	#2,(v_lookshift).w
@@ -436,6 +483,10 @@ Knuckles_Duck:
 		btst	#bitDn,(v_jpadhold2).w ; is down being pressed?
 		beq.s	Knuckles_ResetScr	; if not, branch
 		move.b	#id_Duck,obAnim(a0) ; use "ducking" animation
+
+		cmpa.w	#v_player,a0		;is Knuckles player 1?
+		bne.w	loc_12FC2Knuckles	;if not, do not look down
+
 		cmpi.w	#8,(v_lookshift).w
 		beq.s	loc_12FC2Knuckles
 		subq.w	#2,(v_lookshift).w
@@ -444,6 +495,9 @@ Knuckles_Duck:
 
 ; obj03_ResetScr
 Knuckles_ResetScr:
+		cmpa.w	#v_player,a0		;is Knuckles player 1?
+		bne.s	loc_12FC2Knuckles	;if not, don't touch the camera
+
 		cmpi.w	#$60,(v_lookshift).w ; is screen in its default position?
 		beq.s	loc_12FC2Knuckles	; if yes, branch
 		bcc.s	loc_12FBEKnuckles
@@ -812,6 +866,9 @@ obj03_JumpMove:
 		move.w	d0,obVelX(a0)	; change Knuckles's horizontal speed
 
 obj03_ResetScr2:
+		cmpa.w	#v_player,a0		;is Knuckles player 1?
+		bne.s	loc_132A4Knuckles	;if not, don't touch the camera
+
 		cmpi.w	#$60,(v_lookshift).w ; is the screen in its default position?
 		beq.s	loc_132A4Knuckles	; if yes, branch
 		bcc.s	loc_132A0Knuckles
@@ -1487,8 +1544,11 @@ Knuckles_ResetOnFloor:
 		bclr	#1,obStatus(a0)	; clear in-air flag.
 		bclr	#4,obStatus(a0)	; clear roll-jump flag.
 		move.b	#0,jumping(a0)	; clear jump flag.
-		move.w	#0,(v_itembonus).w	; clear enemy score chain.
 		clr.b	(f_doublejump).w
+		cmpa.w	#v_player,a0	;is Knuckles player 1?
+		bne.s	.notplayer1	;if not, do not reset the score chain
+		move.w	#0,(v_itembonus).w	; clear enemy score chain.
+.notplayer1:
 		rts
 ; End of function Knuckles_ResetOnFloor
 
@@ -1574,6 +1634,17 @@ Knuckles_Death:	; Routine 6
 
 
 GameOverKnuckles:
+	cmpa.w	#v_player,a0	;is Knuckles player 1?
+	beq.w	.gameover	;if not, don't end the game, just respawn player 2
+	move.b	#0,spindash_flag(a0)
+	move.w	(v_limitbtm2).w,d0
+	addi.w	#$100,d0
+	cmp.w	obY(a0),d0
+	bge.w	locret_13900Knuckles
+	move.b	#2,obRoutine(a0)
+	jmp	TailsCPU_Despawn		;change from bra.w
+.gameover:
+
 	if FixBugs
 		; Fix the death boundary bug
 		; https://info.Knucklesretro.org/SCHG_How-to:Fix_the_death_boundary_bug

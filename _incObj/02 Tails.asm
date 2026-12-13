@@ -252,9 +252,10 @@ TailsCPU_DecideSpinDashValue:
 TailsCPU_Control: ; a0=Tails
 	move.b	(v_jpadhold1p2).w,d0	; did the real player 2 hit something?
 	andi.b	#btnUp|btnDn|btnL|btnR|btnB|btnC|btnA,d0
-	beq.s	+			; if not, branch
+	beq.s	.afterp2		; if not, branch
 	move.w	#600,(v_tailscontrol).w ; give player 2 control for 10 seconds (minimum)
-+
+
+.afterp2
 	lea	(v_player).w,a1 ; a1=character ; a1=Sonic
 	move.w	(v_tailscpuroutine).w,d0
 	move.w	TailsCPU_States(pc,d0.w),d0
