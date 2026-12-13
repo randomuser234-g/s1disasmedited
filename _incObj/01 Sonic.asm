@@ -41,13 +41,11 @@ Sonic_Main:	; Routine 0
 		move.b	#2,obPriority(a0)
 		move.b	#$18,obActWid(a0)
 		move.b	#4,obRender(a0)
-		move.b	#0,(v_super).w	; turn off Super
-		move.b	#0,(v_shoes).w	; turn off speed shoes
 		cmpa.w	#v_player,a0	;is Tails player 1?
 		bne.w	Sonic_Control	;if not, don't set speed
-		move.w	#$600,(v_sonspeedmax).w ; Sonic's top speed
-		move.w	#$C,(v_sonspeedacc).w ; Sonic's acceleration
-		move.w	#$80,(v_sonspeeddec).w ; Sonic's deceleration
+		;move.w	#$600,(v_sonspeedmax).w ; Sonic's top speed
+		;move.w	#$C,(v_sonspeedacc).w ; Sonic's acceleration
+		;move.w	#$80,(v_sonspeeddec).w ; Sonic's deceleration
 
 ; Obj01_Control:
 Sonic_Control:	; Routine 2
@@ -235,7 +233,7 @@ Sonic_RecordPosition:
 		lea	(v_trackstatsonic).w,a1
 		lea	(a1,d0.w),a1
 		move.w	(v_jpadhold2).w,(a1)+
-		move.w	obStatus(a0),(a1)+ ; Copies `status` AND the byte after it...
+		move.b	obStatus(a0),(a1)+ ; Copies `status` AND the byte after it...
 		move.b	obGfx(a0),(a1)+
 .dontrecord:
 		rts
@@ -293,7 +291,7 @@ Sonic_Water:
 		beq.s	.exit
 
 		cmpa.w	#v_player,a0	;is Sonic player 1?
-		bne.w	.skipspeedslow	;if not, don't set speed
+		bne.w	.exitwatercont	;if not, don't set speed
 
 		bsr.w	ResumeMusic
 		tst.b	(v_super).w	; is Sonic Super?
@@ -2151,18 +2149,18 @@ Sonic_LoadGfx:
 
 Sonic_SwitchToPartner:
 		tst.b	(v_havepartner).w		;is partner toggled?
-		beq.s	.noswitch			;if not, don't switch
+		beq.w	.noswitch			;if not, don't switch
 		btst	#bitC,(v_jpadpress1).w		;did you press C?
-		beq.s	.noswitch			;if not, branch
+		beq.w	.noswitch			;if not, branch
 		tst.b	(f_playerctrl).w		;is Sonic frozen?
-		bne.s.	.noswitch			;if yes, don't switch
+		bne.s	.noswitch			;if yes, don't switch
 		tst.b	(f_playerctrl2).w		;is Tails frozen?
-		bne.s.	.noswitch			;if yes, don't switch
+		bne.s	.noswitch			;if yes, don't switch
 		tst.b	(f_lockctrl).w		;is Sonic unable to control?
-		bne.s.	.noswitch			;if yes, don't switch
+		bne.s	.noswitch			;if yes, don't switch
 		tst.b	(f_lockctrlp2).w		;is Tails unable to control?
-		bne.s.	.noswitch			;if yes, don't switch
-		cmpi.b	#id_Wait,(v_player+obAnim).w	;standing still?
+		bne.s	.noswitch			;if yes, don't switch
+		cmpi.b	#id_Wait,obAnim(a0)	;standing still?
 		bne.s	.noswitch			;if not, don't switch
 		cmpi.b	#id_Wait,(v_player2+obAnim).w	;standing still?
 		bne.s	.noswitch			;if not, don't switch
@@ -2184,3 +2182,4 @@ Sonic_SwitchToPartner:
 		jmp	(QueueSound2).l	; play "blip" sound
 .noswitch:	
 		rts
+

@@ -51,8 +51,6 @@ Tails_Main:	; Routine 0
 		move.b	#2,obPriority(a0)
 		move.b	#$18,obActWid(a0)
 		move.b	#4,obRender(a0) ; render_flags(Tails) = $80 | initial render_flags(Sonic)
-		move.b	#0,(v_super).w	; turn off Super
-		move.b	#0,(v_shoes).w	; turn off speed shoes
 		cmpa.w	#v_player,a0	;is Tails player 1?
 		bne.w	.nospeed	;if not, don't set speed
 		move.w	#$600,(v_sonspeedmax).w ; Sonic's top speed
@@ -750,7 +748,7 @@ Tails_RecordPosition:
 		lea	(v_trackstatsonic).w,a1
 		lea	(a1,d0.w),a1
 		move.w	(v_jpadhold2p2).w,(a1)+
-		move.w	obStatus(a0),(a1)+ ; Copies `status` AND the byte after it...
+		move.b	obStatus(a0),(a1)+ ; Copies `status` AND the byte after it...
 		move.b	obGfx(a0),(a1)+
 
 .dontrecord:

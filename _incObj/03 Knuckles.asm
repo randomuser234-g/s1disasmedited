@@ -39,8 +39,6 @@ Knuckles_Main:	; Routine 0
 		move.b	#2,obPriority(a0)
 		move.b	#$18,obActWid(a0)
 		move.b	#4,obRender(a0)
-		move.b	#0,(v_super).w	; turn off Super
-		move.b	#0,(v_shoes).w	; turn off speed shoes
 		move.w	#$600,(v_sonspeedmax).w ; Knuckles's top speed
 		move.w	#$C,(v_sonspeedacc).w ; Knuckles's acceleration
 		move.w	#$80,(v_sonspeeddec).w ; Knuckles's deceleration
@@ -203,7 +201,7 @@ Knuckles_RecordPosition:
 		lea	(v_trackstatsonic).w,a1
 		lea	(a1,d0.w),a1
 		move.w	(v_jpadhold2).w,(a1)+
-		move.w	obStatus(a0),(a1)+ ; Copies `status` AND the byte after it...
+		move.b	obStatus(a0),(a1)+ ; Copies `status` AND the byte after it...
 		move.b	obGfx(a0),(a1)+
 		rts
 ; End of function Knuckles_RecordPosition

@@ -31,7 +31,7 @@ Pole_Main:	; Routine 0
 
 Pole_Action:	; Routine 2
 		lea	(v_player).w,a1		;first check player 1
-		move.w	(v_jpadhold1).w,d1	;here are inputs
+		move.w	(v_jpadhold2).w,d1	;here are inputs
 		moveq	#0,d5			;p1 bit
 		bsr.s	.grabbed
 .tailsgrab:
