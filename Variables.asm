@@ -238,7 +238,9 @@ v_ssrotate:		ds.w	1		; Special Stage rotation speed
 f_doublejumpp2:		ds.b	1		; double jump flag for tails 
 v_doublejumpprop:	ds.b	1		; property for knux glide
 v_glidecolflags:	ds.b	1		;gliding collision stuff
-			ds.b	$9		; unused
+v_super:		ds.b	1		;super sonic state on/off
+v_superframecount	ds.b	1
+			ds.b	$7		; unused
 v_btnpushtime1:		ds.w	1		; button push duration - in level
 v_btnpushtime2:		ds.w	1		; button push duration - in demo
 v_palchgspeed:		ds.w	1		; palette fade/transition speed (0 is fastest)
@@ -344,7 +346,7 @@ f_restart:		ds.w	1		; restart level flag
 v_framecount:		ds.w	1		; frame counter (adds 1 every frame)
 v_framebyte = v_framecount+1			; low byte for frame counter
 v_debugitem:		ds.b	1		; debug item currently selected (NOT the object number of the item)
-v_superframecount	ds.b	1		; unused
+			ds.b	1		; unused
 v_debuguse:		ds.w	1		; debug mode use & routine counter (when Sonic is a ring/item)
 v_debugspeedtimer:		ds.b	1		; debug mode - timer before movement starts
 v_debugspeed:		ds.b	1		; debug mode - movement speed
@@ -354,7 +356,7 @@ v_vbla_byte = v_vbla_word+1			; low byte for vertical interrupt counter
 v_zone:			ds.b	1		; current zone number
 v_act:			ds.b	1		; current act number
 v_lives:		ds.b	1		; number of lives
-v_super			ds.b	1		; unused
+			ds.b	1		; unused
 v_air:			ds.w	1		; air remaining while underwater
 v_airbyte = v_air+1				; low byte for air
 v_lastspecial:		ds.b	1		; last special stage number
