@@ -205,6 +205,17 @@ Debug_ChgItem:
 .stayindebug:
 		rts
 .charcheckdebug:
+		cmpi.b	#id_Special,(v_gamemode).w ; is game mode $10 (special stage)?
+		beq.w	.charcheckss	; if yes, branch
+		cmpi.b	#id_SonicPlayer,obID(a0)	;is the object Sonic?
+		beq.s	.sonicssmap		; if not, check Tails' mappings
+		cmpi.b	#id_TailsPlayer,obID(a0)	;is the object Tails?
+		beq.s	.tailsmap		; if not, check Knuckles' mappings
+		cmpi.b	#id_KnucklesPlayer,obID(a0)	;is the object Knuckles?
+		beq.s	.knucklesmap		; if not, use Sonic's mappings
+		bra.s	.sonicssmap		
+.charcheckss:					;use character select to decide maps
+
 		cmpi.b	#0,(v_character).w	; is the multiple character flag set to 0 (Sonic)?
 		beq.s	.sonicssmap		; if not, check Tails' mappings
 		cmpi.b	#1,(v_character).w	; is the multiple character flag set to 1 (Tails)?

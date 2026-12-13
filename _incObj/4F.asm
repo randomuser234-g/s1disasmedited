@@ -23,7 +23,7 @@ SuperAfterImg_Init:
 		move.l	(v_player+obGfx),obGfx(a0)	; load player art tile
 
 
-		move.w	#$100,obPriority(a0)
+		move.b	#2,obPriority(a0)
 		move.b	#$18,obWidth(a0)
 		move.b	#$18,obHeight(a0)
 		move.b	#4,obRender(a0)
@@ -49,9 +49,10 @@ Obj_HyperSonicKnux_Trail_Main:
 		move.w	(a1)+,obY(a0)			; Use previous player y_pos
 		;lea	(v_trackstatsonic).w,a1
 		;move.b	3(a1,d0.w),obGfx(a0)	;may not be needed
+
 		move.b	(v_player+obFrame).w,obFrame(a0)	; Use player's current mapping_frame
 		move.b	(v_player+obRender).w,obRender(a0)	; Use player's current render_flags
-		move.w	(v_player+obPriority).w,obPriority(a0)		; Use player's current priority
+		move.b	(v_player+obPriority).w,obPriority(a0)		; Use player's current priority
 		bra.w	DisplaySprite
 .end:
 		rts

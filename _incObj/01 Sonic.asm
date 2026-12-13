@@ -1,7 +1,11 @@
 ; ---------------------------------------------------------------------------
 ; Object 01 - Sonic
 ; ---------------------------------------------------------------------------
-
+son_maxspeed:		equ	$600				; Sonic's max speed
+son_acceleration:	equ	$C				; Sonic's acceleration
+son_deceleration:	equ	$80				; Sonic's deceleration
+son_jumpspeed:		equ	$680				; Sonic's jump speed
+; ---------------------------------------------------------------------------
 ; Obj01:
 SonicPlayer:
 		cmpa.w	#v_player,a0	;is Sonic player 1?
@@ -43,9 +47,10 @@ Sonic_Main:	; Routine 0
 		move.b	#4,obRender(a0)
 		cmpa.w	#v_player,a0	;is Tails player 1?
 		bne.w	Sonic_Control	;if not, don't set speed
-		move.w	#$600,(v_sonspeedmax).w ; Sonic's top speed
-		move.w	#$C,(v_sonspeedacc).w ; Sonic's acceleration
-		move.w	#$80,(v_sonspeeddec).w ; Sonic's deceleration
+		bsr.w	Sonic_SetSpeed
+		;move.w	#son_speedmax,(v_sonspeedmax).w ; Sonic's top speed
+		;move.w	#son_acceleration,(v_sonspeedacc).w ; Sonic's acceleration
+		;move.w	#son_deceleration,(v_sonspeeddec).w ; Sonic's deceleration
 
 ; Obj01_Control:
 Sonic_Control:	; Routine 2
@@ -65,7 +70,6 @@ Sonic_Control:	; Routine 2
 		tst.b	(f_lockctrlp2).w	; are controls locked?
 		bne.s	.noplayermove	; if yes, branch
 		move.w	(v_jpadhold1p2).w,(v_jpadhold2).w ; enable joypad control
-		move.w	(v_jpadhold2).w,(v_jpadhold2p2).w
 .noplayermove:
 		bsr.w	TailsCPU_Control
 		bra.s	.p2checkiflocked
@@ -197,14 +201,14 @@ Sonic_Display:
 		btst	#6,obStatus(a0)	;is Sonic underwater?
 		beq.s	.normalshoes	;if not, then normal shoes speed restored
 	.normalshoeswater:
-		move.w	#$300,(v_sonspeedmax).w ; change Sonic's top speed
-		move.w	#6,(v_sonspeedacc).w ; change Sonic's acceleration
-		move.w	#$40,(v_sonspeeddec).w ; change Sonic's deceleration
+		move.w	#son_maxspeed/2,(v_sonspeedmax).w ; change Sonic's top speed
+		move.w	#son_acceleration/2,(v_sonspeedacc).w ; change Sonic's acceleration
+		move.w	#son_deceleration/2,(v_sonspeeddec).w ; change Sonic's deceleration
 		bra.s	.chkshoescont
 	.normalshoes:
-		move.w	#$600,(v_sonspeedmax).w ; restore Sonic's speed
-		move.w	#$C,(v_sonspeedacc).w ; restore Sonic's acceleration
-		move.w	#$80,(v_sonspeeddec).w ; restore Sonic's deceleration
+		move.w	#son_maxspeed,(v_sonspeedmax).w ; restore Sonic's speed
+		move.w	#son_acceleration,(v_sonspeedacc).w ; restore Sonic's acceleration
+		move.w	#son_deceleration,(v_sonspeeddec).w ; restore Sonic's deceleration
 	.chkshoescont:
 		move.b	#0,(v_shoes).w	; cancel speed shoes
 		move.w	#0,(v_player+shoetime).w	;remove time limit for the power-up
@@ -272,9 +276,9 @@ Sonic_Water:
 		bne.s	.skipspeedslow		; if yes, branch
 		tst.b	(v_shoes).w	; does Sonic have speed shoes?
 		bne.s	.skipspeedslow		; if yes, branch
-		move.w	#$300,(v_sonspeedmax).w ; change Sonic's top speed
-		move.w	#6,(v_sonspeedacc).w ; change Sonic's acceleration
-		move.w	#$40,(v_sonspeeddec).w ; change Sonic's deceleration
+		move.w	#son_maxspeed/2,(v_sonspeedmax).w ; change Sonic's top speed
+		move.w	#son_acceleration/2,(v_sonspeedacc).w ; change Sonic's acceleration
+		move.w	#son_deceleration/2,(v_sonspeeddec).w ; change Sonic's deceleration
 	.skipspeedslow:
 		asr	obVelX(a0)
 		asr	obVelY(a0)
@@ -298,9 +302,9 @@ Sonic_Water:
 		bne.s	.speedshoesexitwater		; if yes, branch
 		tst.b	(v_shoes).w	; does Sonic have speed shoes?
 		bne.s	.speedshoesexitwater		; if yes, branch
-		move.w	#$600,(v_sonspeedmax).w ; restore Sonic's speed
-		move.w	#$C,(v_sonspeedacc).w ; restore Sonic's acceleration
-		move.w	#$80,(v_sonspeeddec).w ; restore Sonic's deceleration
+		move.w	#son_maxspeed,(v_sonspeedmax).w ; restore Sonic's speed
+		move.w	#son_acceleration,(v_sonspeedacc).w ; restore Sonic's acceleration
+		move.w	#son_deceleration,(v_sonspeeddec).w ; restore Sonic's deceleration
 		bra.s	.exitwatercont
 	.speedshoesexitwater:
 		nop
@@ -1079,14 +1083,14 @@ Sonic_Jump:
 		bsr.w	sub_14D48
 		cmpi.w	#6,d1
 		blt.w	.return
-		move.w	#$680,d2	; set initial jump force.
+		move.w	#son_jumpspeed,d2	; set initial jump force.
 		tst.b	(v_super).w
 		beq.s	.chkunderwater
-		move.w	#$800,d2	; set higher jump speed if super
+		move.w	#son_jumpspeed+$180,d2	; set higher jump speed if super
 	.chkunderwater:
 		btst	#6,obStatus(a0)	; is Sonic underwater?
 		beq.s	.notunderwater	; if not, continue.
-		move.w	#$380,d2	; set underwater jump force.
+		move.w	#son_jumpspeed-$300,d2	; set underwater jump force.
 
 .notunderwater:
 		moveq	#0,d0
@@ -2148,7 +2152,8 @@ Sonic_LoadGfx:
 ; End of function Sonic_LoadGfx
 
 Sonic_SwitchToPartner:	
-		rts
+		cmpa.w	#v_player,a0			;is P1 initiating the switch
+		bne.w	.noswitch			;if not, don't switch
 		tst.b	(v_havepartner).w		;is partner toggled?
 		beq.w	.noswitch			;if not, don't switch
 		btst	#bitC,(v_jpadpress1).w		;did you press C?
@@ -2167,6 +2172,11 @@ Sonic_SwitchToPartner:
 		bne.s	.noswitch			;if not, don't switch
 		addq.l	#4,sp				;delay all other routines
 
+		cmpi.b	#id_SuperAfterImg,(v_starsobj4+obID).w	;does afterimg exist
+		bne.s	.noafterimg		
+		move.l	(v_player2+obMap),(v_starsobj4+obMap).w	; load other player's mappings
+		move.l	(v_player2+obGfx),(v_starsobj4+obGfx).w	; load other player's art tile
+.noafterimg
 		move.b	(v_player+obID).w,(v_player+obRoutine).w	;back up id to obRoutine
 		move.b	(v_player2+obID).w,(v_player2+obRoutine).w
 		move.b	(v_player+obRoutine).w,(v_player2+obID).w	;switch characters
@@ -2184,3 +2194,29 @@ Sonic_SwitchToPartner:
 .noswitch:	
 		rts
 
+Sonic_SetSpeed:
+		move.w	#son_maxspeed,(v_sonspeedmax).w ; Sonic's top speed
+		move.w	#son_acceleration,(v_sonspeedacc).w ; Sonic's acceleration
+		move.w	#son_deceleration,(v_sonspeeddec).w ; Sonic's deceleration
+.chksuper:
+		tst.b	(v_super).w
+		beq.s	.chkshoes
+		move.w	#son_maxspeed+$400,(v_sonspeedmax).w ; change Sonic's top speed
+		move.w	#son_acceleration+$24,(v_sonspeedacc).w	; change Sonic's acceleration
+		move.w	#son_deceleration*2,(v_sonspeeddec).w	; change Sonic's deceleration
+		bra.s	.normal
+.chkshoes:
+		tst.b	(v_shoes).w
+		beq.s	.chkwater
+		move.w	#son_maxspeed*2,(v_sonspeedmax).w	; double Sonic's top speed
+		move.w	#son_acceleration*2,(v_sonspeedacc).w	; double Sonic's acceleration
+		move.w	#son_deceleration,(v_sonspeeddec).w 	; set Sonic's deceleration (same as regular)
+		bra.s	.normal
+.chkwater:
+		btst	#6,obStatus(a0)	
+		beq.s	.normal
+		move.w	#son_maxspeed/2,(v_sonspeedmax).w ; Sonic's top speed
+		move.w	#son_acceleration/2,(v_sonspeedacc).w ; Sonic's acceleration
+		move.w	#son_deceleration/2,(v_sonspeeddec).w ; Sonic's deceleration
+.normal:
+		rts

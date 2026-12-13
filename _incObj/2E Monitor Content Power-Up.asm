@@ -79,9 +79,17 @@ Pow_ChkShoes:
 
 		move.b	#1,(v_shoes).w	; speed up the BG music
 		move.w	#$4B0,(v_player+shoetime).w	; time limit for the power-up
-		move.w	#$C00,(v_sonspeedmax).w ; change Sonic's top speed
-		move.w	#$18,(v_sonspeedacc).w	; change Sonic's acceleration
-		move.w	#$80,(v_sonspeeddec).w	; change Sonic's deceleration
+
+		;later git disassembly change
+
+		move.w	#son_maxspeed*2,(v_sonspeedmax).w	; double Sonic's top speed
+		move.w	#son_acceleration*2,(v_sonspeedacc).w	; double Sonic's acceleration
+
+		; In the prototype, Sonic's deceleration was $40 for his regular state and
+		; $80 when having speed shoes. While the former was doubled in the final
+		; game, the latter was not. It's hard to tell whether or not this was simply
+		; an oversight, or an intentional design choice.
+		move.w	#son_deceleration,(v_sonspeeddec).w 	; set Sonic's deceleration (same as regular)
 		move.w	#bgm_Speedup,d0
 		jmp	(QueueSound1).l		; Speed up the music
 ; ===========================================================================

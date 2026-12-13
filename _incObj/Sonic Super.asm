@@ -42,9 +42,13 @@ Sonic_GoSuper:
 	move.b	#2,(v_starsobj2+obAnim).w
 	move.b	#id_SuperAfterImg,(v_starsobj4).w ; load after image object ($3804)
 
-	move.w	#$A00,(v_sonspeedmax).w ; change Sonic's top speed
-	move.w	#$30,(v_sonspeedacc).w	; change Sonic's acceleration
-	move.w	#$100,(v_sonspeeddec).w	; change Sonic's deceleration
+	;move.w	#$A00,(v_sonspeedmax).w ; change Sonic's top speed
+	;move.w	#$30,(v_sonspeedacc).w	; change Sonic's acceleration
+	;move.w	#$100,(v_sonspeeddec).w	; change Sonic's deceleration
+	move.w	#son_maxspeed+$400,(v_sonspeedmax).w 	; change Sonic's top speed
+	move.w	#son_acceleration+$24,(v_sonspeedacc).w	; change Sonic's acceleration
+	move.w	#son_deceleration*2,(v_sonspeeddec).w	; change Sonic's deceleration
+
 	move.b	#1,(v_invinc).w	; make Sonic invincible
 	move.w	#0,invtime(a0) ; time limit for the power-up
 	move.w	#sfx_Teleport,d0
@@ -101,15 +105,15 @@ Sonic_RevertToNormal:
 	move.b	#0,(v_super).w
 	move.b	#id_Run,obPrevAni(a0) ; restart Sonic's animation
 	move.b	#0,(v_invinc).w	; remove Sonic invincible
-	move.w	#$600,(v_sonspeedmax).w
-	move.w	#$C,(v_sonspeedacc).w
-	move.w	#$80,(v_sonspeeddec).w
+	move.w	#son_maxspeed,(v_sonspeedmax).w ; change Sonic's top speed
+	move.w	#son_acceleration,(v_sonspeedacc).w	; change Sonic's acceleration
+	move.w	#son_deceleration,(v_sonspeeddec).w	; change Sonic's deceleration
 	bsr.w	MusicSuper
 	btst	#6,obStatus(a0)	; is Sonic underwater?
 	beq.s	return_1AC3C	;if not, branch
-	move.w	#$300,(v_sonspeedmax).w
-	move.w	#6,(v_sonspeedacc).w
-	move.w	#$40,(v_sonspeeddec).w
+	move.w	#son_maxspeed/2,(v_sonspeedmax).w ; change Sonic's top speed
+	move.w	#son_acceleration/2,(v_sonspeedacc).w	; change Sonic's acceleration
+	move.w	#son_deceleration/2,(v_sonspeeddec).w	; change Sonic's deceleration
 
 return_1AC3C:
 	rts

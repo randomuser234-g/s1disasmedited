@@ -39,9 +39,10 @@ Knuckles_Main:	; Routine 0
 		move.b	#2,obPriority(a0)
 		move.b	#$18,obActWid(a0)
 		move.b	#4,obRender(a0)
-		move.w	#$600,(v_sonspeedmax).w ; Sonic's top speed
-		move.w	#$C,(v_sonspeedacc).w ; Sonic's acceleration
-		move.w	#$80,(v_sonspeeddec).w ; Sonic's deceleration
+		jsr	Sonic_SetSpeed
+		;move.w	#son_maxspeed,(v_sonspeedmax).w ; Sonic's top speed
+		;move.w	#son_acceleration,(v_sonspeedacc).w ; Sonic's acceleration
+		;move.w	#son_deceleration,(v_sonspeeddec).w ; Sonic's deceleration
 
 ; obj03_Control:
 Knuckles_Control:	; Routine 2
@@ -167,14 +168,14 @@ Knuckles_Display:
 		btst	#6,obStatus(a0)	;is Knuckles underwater?
 		beq.s	.normalshoes	;if not, then normal shoes speed restored
 	.normalshoeswater:
-		move.w	#$300,(v_sonspeedmax).w ; change Knuckles's top speed
-		move.w	#6,(v_sonspeedacc).w ; change Knuckles's acceleration
-		move.w	#$40,(v_sonspeeddec).w ; change Knuckles's deceleration
+		move.w	#son_maxspeed/2,(v_sonspeedmax).w ; change Knuckles' top speed
+		move.w	#son_acceleration/2,(v_sonspeedacc).w ; change Knuckles' acceleration
+		move.w	#son_deceleration/2,(v_sonspeeddec).w ; change Knuckles' deceleration
 		bra.s	.chkshoescont
 	.normalshoes:
-		move.w	#$600,(v_sonspeedmax).w ; restore Knuckles's speed
-		move.w	#$C,(v_sonspeedacc).w ; restore Knuckles's acceleration
-		move.w	#$80,(v_sonspeeddec).w ; restore Knuckles's deceleration
+		move.w	#son_maxspeed,(v_sonspeedmax).w ; restore Knuckles' top speed
+		move.w	#son_acceleration,(v_sonspeedacc).w ; restore Knuckles' acceleration
+		move.w	#son_deceleration,(v_sonspeeddec).w ; restore Knuckles' deceleration
 	.chkshoescont:
 		move.b	#0,(v_shoes).w	; cancel speed shoes
 		move.w	#0,(v_player+shoetime).w	;remove time limit for the power-up
@@ -235,9 +236,9 @@ Knuckles_Water:
 		bne.s	.skipspeedslow		; if yes, branch
 		tst.b	(v_shoes).w	; does Knuckles have speed shoes?
 		bne.s	.skipspeedslow		; if yes, branch
-		move.w	#$300,(v_sonspeedmax).w ; change Knuckles's top speed
-		move.w	#6,(v_sonspeedacc).w ; change Knuckles's acceleration
-		move.w	#$40,(v_sonspeeddec).w ; change Knuckles's deceleration
+		move.w	#son_maxspeed/2,(v_sonspeedmax).w ; change Knuckles' top speed
+		move.w	#son_acceleration/2,(v_sonspeedacc).w ; change Knuckles' acceleration
+		move.w	#son_deceleration/2,(v_sonspeeddec).w ; change Knuckles' deceleration
 	.skipspeedslow:
 		asr	obVelX(a0)
 		asr	obVelY(a0)
@@ -257,9 +258,9 @@ Knuckles_Water:
 		bne.s	.speedshoesexitwater		; if yes, branch
 		tst.b	(v_shoes).w	; does Knuckles have speed shoes?
 		bne.s	.speedshoesexitwater		; if yes, branch
-		move.w	#$600,(v_sonspeedmax).w ; restore Knuckles's speed
-		move.w	#$C,(v_sonspeedacc).w ; restore Knuckles's acceleration
-		move.w	#$80,(v_sonspeeddec).w ; restore Knuckles's deceleration
+		move.w	#son_maxspeed,(v_sonspeedmax).w ; restore Knuckles's speed
+		move.w	#son_acceleration,(v_sonspeedacc).w ; restore Knuckles's acceleration
+		move.w	#son_deceleration,(v_sonspeeddec).w ; restore Knuckles's deceleration
 		bra.s	.exitwatercont
 	.speedshoesexitwater:
 		nop
@@ -1013,10 +1014,10 @@ Knuckles_Jump:
 		jsr	sub_14D48	;originally bsr.w
 		cmpi.w	#6,d1
 		blt.w	.return
-		move.w	#$600,d2	; set initial jump force.
+		move.w	#son_jumpspeed-$80,d2	; set initial jump force.
 		btst	#6,obStatus(a0)	; is Knuckles underwater?
 		beq.s	.notunderwater	; if not, continue.
-		move.w	#$300,d2	; set underwater jump force.
+		move.w	#son_jumpspeed-$380,d2	; set underwater jump force.
 
 .notunderwater:
 		moveq	#0,d0
