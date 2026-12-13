@@ -1,5 +1,3 @@
-spindash_counter = v_spindashcount
-
 Sonic_Peelout:
 		cmpi.b	#1,(v_peelouttoggle).w	; check if peelout flag to 1 (indicating disable it)
 		beq.w	rts_SonicPeelout	;if yes, don't perform it
@@ -17,7 +15,7 @@ Sonic_Peelout:
 		jsr	(QueueSound2).l		;play peelout sound
 		addq.l	#4,sp	
 		move.b	#2,spindash_flag(a0)	;set flags
-		move.w	#0,spindash_counter(a0)	;clear spindash
+		move.w	#0,(v_spindashcount).w	;clear spindash
 		bclr	#5,obStatus(a0)	; clear pushing flag.
 		bsr.w	Sonic_LevelBound
 		bsr.w	Sonic_AnglePos
@@ -28,7 +26,7 @@ Peelout_DoNothing:
 		move.w	#sfx_PeelStop,d0	; stop sound
 		jsr	(QueueSound2).l 
 		clr.b	spindash_flag(a0)	; clear Spin Dash flag 
-		clr.w	spindash_counter(a0)	; clear Spin Dash counter
+		clr.w	(v_spindashcount).w	; clear Spin Dash counter
 		clr.w	obInertia(a0)		; kill whatever little speed we've built up
 		rts
 
@@ -51,11 +49,11 @@ Sonic_UpdatePeelout:
 		bne.w	Sonic_ChargingPeelout	;if yes, continue to charge
 
 		; unleash the charged spindash and start rolling quickly:
-		cmpi.w	#30,spindash_counter(a0)	;reached the minimum time?
+		cmpi.w	#30,(v_spindashcount).w	;reached the minimum time?
 		blo.s	Peelout_DoNothing	; if not, cancel the peelout
 		move.b	#id_Walk,obAnim(a0)
 		clr.b	spindash_flag(a0)		; clear Spin Dash flag
-		clr.w	spindash_counter(a0)
+		clr.w	(v_spindashcount).w
 		move.w	#sfx_PeelRelease,d0	; peelout zoom sound
 		jmp	(QueueSound2).l 
 
@@ -66,10 +64,10 @@ Sonic_ChargingPeelout:			; If still charging the dash...
 		jsr	.buildspeed
 		btst	#bitUp,(v_jpadhold2).w ; is up being pressed?
 		beq.w	Sonic_Peelout_ResetScr	;if not, reset screen
-		addi.w	#1,spindash_counter(a0)	;increment timer
-		cmpi.w	#30,spindash_counter(a0)	;timer finished?
+		addi.w	#1,(v_spindashcount).w	;increment timer
+		cmpi.w	#30,(v_spindashcount).w	;timer finished?
 		blo.s	Sonic_Peelout_ResetScr		;if not, branch
-		move.w	#30,spindash_counter(a0)	;cap the timer
+		move.w	#30,(v_spindashcount).w	;cap the timer
 		addq.l	#4,sp
 		rts
 

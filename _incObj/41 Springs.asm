@@ -76,7 +76,6 @@ Spring_Up:	; Routine 2
 		;tst.b	obSolid(a0)	; is Sonic on top of the spring?
 		btst	#3,obStatus(a0)	; is Sonic standing on the object?
 		beq.s	Spring_UpTails
-		clr.b	(f_doublejump).w
 		bsr.s	Spring_BounceUp
 		;bne.s	Spring_BounceUp	; if yes, branch
 Spring_UpTails:
@@ -86,7 +85,6 @@ Spring_UpTails:
 		bsr.w	SolidObject_Always_SingleCharacter
 		btst	#4,obStatus(a0)
 		beq.s	.end
-		clr.b	(f_doublejumpp2).w
 		bsr.s	Spring_BounceUp
 		bra.s	Spring_AniUp
 .end:
@@ -94,6 +92,13 @@ Spring_UpTails:
 ; ===========================================================================
 
 Spring_BounceUp:
+		cmpi.w	#id_TailsPlayer,obID(a1)
+		bne.s	.sonicdoublejump
+		clr.b	(f_doublejumpp2).w
+		bra.s	.afterdoublejumpclr
+.sonicdoublejump:
+		clr.b	(f_doublejump).w
+.afterdoublejumpclr:
 		addq.b	#2,obRoutine(a0)
 		addq.w	#8,obY(a1)
 		move.w	spring_pow(a0),obVelY(a1) ; move Sonic upwards
@@ -103,7 +108,7 @@ Spring_BounceUp:
 		move.b	#id_Spring,obAnim(a1) ; use "bouncing" animation
 		move.b	#2,obRoutine(a1)
 		bclr	#3,obStatus(a0)
-		bclr	d6,obStatus(a0)	; is Sonic standing on the object?
+		bclr	d6,obStatus(a0)	; clear Sonic standing on the object
 		;clr.b	obSolid(a0)
 		move.w	#sfx_Spring,d0
 		jsr	(QueueSound2).l	; play spring sound

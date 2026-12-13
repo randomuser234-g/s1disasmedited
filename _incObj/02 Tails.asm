@@ -130,12 +130,16 @@ Tails_Control:	; Routine 2
 
 .nowindtunnel:
 		bsr.w	Tails_Animate
+		cmpa.w	#v_player,a0	
+		bne.s	.player2chkctrl
 		tst.b	(f_playerctrl).w
 		bmi.s	.ignoreobjcoll
+		bra.s	.reacttoitem
+.player2chkctrl:
 		tst.b	(f_playerctrl2).w
 		bmi.s	.ignoreobjcoll
+.reacttoitem
 		jsr	(ReactToItem).l
-
 .ignoreobjcoll:
 		bsr.w	Tails_Loops
 		bsr.w	Tails_LoadGfx
@@ -235,10 +239,18 @@ Tails_Display:
 ; ---------------------------------------------------------------------------
 
 ; ||||||||||||||| S U B R O U T I N E |||||||||||||||||||||||||||||||||||||||
+TailsCPU_DecideSpinDashValue:
+	cmpi.b	#id_TailsPlayer,obID(a0)	;is Tails the CPU
+	beq.s	.tailsspindash			;if yes, clear p2 variable
+	move.w	#0,(v_spindashcount).w	;otherwise, sonic is p2, clear sonic's spindash
+	rts
+.tailsspindash:
+	move.w	#0,(v_spindashcountp2).w
+	rts
 
 ; loc_10F96: Tails_Control2:
 TailsCPU_Control: ; a0=Tails
-	move.b	(v_jpadhold2p2).w,d0	; did the real player 2 hit something?
+	move.b	(v_jpadhold1p2).w,d0	; did the real player 2 hit something?
 	andi.b	#btnUp|btnDn|btnL|btnR|btnB|btnC|btnA,d0
 	beq.s	+			; if not, branch
 	move.w	#600,(v_tailscontrol).w ; give player 2 control for 10 seconds (minimum)
@@ -299,7 +311,7 @@ TailsCPU_Respawn:
 	move.w	d0,obY(a0)
 	ori.w	#(1<<15),obGfx(a0)
 	move.b	#0,spindash_flag(a0)
-	move.w	#0,(v_spindashcountp2).w
+	bsr.w	TailsCPU_DecideSpinDashValue	;check what spindashcount to remove
 
 return_1BB88:
 	rts
@@ -436,7 +448,7 @@ TailsCPU_Normal:
 	; Sonic's dead; fly down to his corpse
 	move.w	#4,(v_tailscpuroutine).w	; => TailsCPU_Flying
 	move.b	#0,spindash_flag(a0)
-	move.w	#0,(v_spindashcountp2).w
+	bsr.w	TailsCPU_DecideSpinDashValue	;check what spindashcount to remove
 	move.b	#$81,(f_playerctrl2).w ; lock controls and disable object interaction
 	move.b	#1<<1,obStatus(a0)
 	jsr	Tails_FlyAnimNoTimer		;flying animation
@@ -502,6 +514,12 @@ TailsCPU_Normal_FollowLeft:
 	beq.s	TailsCPU_Normal_FilterAction
 	btst	#0,obStatus(a0)
 	beq.s	TailsCPU_Normal_FilterAction
+
+	cmpi.b	#1,spindash_flag(a0)	;is spindashing?
+	beq.w	TailsCPU_Normal_FilterAction	;if yes, skip moving
+	cmpi.b	#2,spindash_flag(a0)	;is peelout?
+	beq.w	TailsCPU_Normal_FilterAction	;if yes, skip moving
+
 	subq.w	#1,obX(a0)
 	bra.s	TailsCPU_Normal_FilterAction
 ; ===========================================================================
@@ -517,6 +535,12 @@ TailsCPU_Normal_FollowRight:
 	beq.s	TailsCPU_Normal_FilterAction
 	btst	#0,obStatus(a0)
 	bne.s	TailsCPU_Normal_FilterAction
+
+	cmpi.b	#1,spindash_flag(a0)	;is spindashing?
+	beq.w	TailsCPU_Normal_FilterAction	;if yes, skip moving
+	cmpi.b	#2,spindash_flag(a0)	;is peelout?
+	beq.w	TailsCPU_Normal_FilterAction	;if yes, skip moving
+
 	addq.w	#1,obX(a0)
 	bra.s	TailsCPU_Normal_FilterAction
 ; ===========================================================================
@@ -564,7 +588,12 @@ TailsCPU_Normal_FilterAction_Part2:
 ; Send the action we chose by storing it into player 2's input
 ; loc_1BE22:
 TailsCPU_Normal_SendAction:
+	cmpi.b	#id_TailsPlayer,obID(a0)	;is tails object?
+	bne.s	.sonicinput			;if not, sonic must have input, handle him
 	move.w	d1,(v_jpadhold2p2).w
+	rts
+.sonicinput:
+	move.w	d1,(v_jpadhold2).w
 	rts
 
 ; ===========================================================================
@@ -645,46 +674,48 @@ TailsCPU_Panic:
 	bsr.w	TailsCPU_CheckDespawn
 	tst.w	(v_tailscontrol).w
 	bne.w	return_1BF36
+	cmpi.b	#1,spindash_flag(a0)	;is this spindash flag			;duplicate here
+	beq.s	TailsCPU_Panic_ChargingDash	;if yes, continue charging	;to bypass obinertia
+	tst.w	obInertia(a0)		;is Tails moving at all
+	beq.s	.chklocktime		;if yes, move to locktime check
+	move.w	#8,locktime(a0)		;freeze tails dpad for a little until he is comfortably stopped
+.chklocktime:
 	tst.w	locktime(a0)
 	bne.w	return_1BF36
-	cmpi.b	#id_SpinDash,obAnim(a0) ; is this "spindash" animation?
-	beq.s	.skipwaitanim	;if yes, skip check for standing animation
-	cmpi.b	#id_Duck,obAnim(a0) ; is this "duck" animation?
-	beq.s	.skipwaitanim	;if yes, skip check for standing animation
-	cmpi.b	#id_Wait,obAnim(a0) ; is this "standing" animation?
-	bne.s	return_1BF36	;if not, don't attempt spindash until you're standing, workaround for tails attempting spindash too early
-	.skipwaitanim:
 	cmpi.b	#1,spindash_flag(a0)	;is this spindash flag
-	bne.s	TailsCPU_Panic_ChargingDash	;if not, begin charging
+	beq.s	TailsCPU_Panic_ChargingDash	;if yes, continue charging
 
-	tst.w	obInertia(a0)
-	bne.s	return_1BF36
 	bclr	#0,obStatus(a0)
 	move.w	obX(a0),d0
 	sub.w	obX(a1),d0
 	bcs.s	+
 	bset	#0,obStatus(a0)
 +
-	move.w	#(btnDn<<8)|btnDn,(v_jpadhold2p2).w
+	move.w	#(btnDn<<8)|btnDn,d1		;(v_jpadhold2p2).w
+	bsr.w	TailsCPU_Normal_SendAction	;change to d1 and send action (work with sonic)
+
 	move.b	(v_framecount+1).w,d0
 	andi.b	#$7F,d0
 	beq.s	TailsCPU_Panic_ReleaseDash
 
 	cmpi.b	#id_Duck,obAnim(a0)
 	bne.s	return_1BF36
-	move.w	#((btnDn|btnB|btnC|btnA)<<8)|(btnDn|btnB|btnC|btnA),(v_jpadhold2p2).w
+	move.w	#((btnDn|btnB|btnC|btnA)<<8)|(btnDn|btnB|btnC|btnA),d1		;(v_jpadhold2p2).w
+	bsr.w	TailsCPU_Normal_SendAction	;change to d1 and send action (work with sonic)
 	rts
 ; ---------------------------------------------------------------------------
 ; loc_1BF0C:
 TailsCPU_Panic_ChargingDash:
-	move.w	#(btnDn<<8)|btnDn,(v_jpadhold2p2).w
+	move.w	#(btnDn<<8)|btnDn,d1		;(v_jpadhold2p2).w
+	bsr.w	TailsCPU_Normal_SendAction	;change to d1 and send action (work with sonic)
 	move.b	(v_framecount+1).w,d0
 	andi.b	#$7F,d0
 	bne.s	TailsCPU_Panic_RevDash
 
 ; loc_1BF1C:
 TailsCPU_Panic_ReleaseDash:
-	move.w	#0,(v_jpadhold2p2).w
+	move.w	#0,d1				;(v_jpadhold2p2).w
+	bsr.w	TailsCPU_Normal_SendAction	;change to d1 and send action (work with sonic)
 	move.w	#6,(v_tailscpuroutine).w	; => TailsCPU_Normal
 	rts
 ; ---------------------------------------------------------------------------
@@ -692,8 +723,8 @@ TailsCPU_Panic_ReleaseDash:
 TailsCPU_Panic_RevDash:
 	andi.b	#$1F,d0
 	bne.s	return_1BF36
-	ori.w	#((btnB|btnC|btnA)<<8)|(btnB|btnC|btnA),(v_jpadhold2p2).w
-
+	ori.w	#((btnB|btnC|btnA)<<8)|(btnB|btnC|btnA),d1		;(v_jpadhold2p2).w
+	bsr.w	TailsCPU_Normal_SendAction	;change to d1 and send action (work with sonic)
 return_1BF36:
 	rts
 ; End of function TailsCPU_Control
@@ -714,6 +745,14 @@ Tails_RecordPosition:
 		move.w	obX(a0),(a1)+
 		move.w	obY(a0),(a1)+
 		addq.b	#4,(v_trackbyte).w
+
+		;modified code to have sonic follow tails
+		lea	(v_trackstatsonic).w,a1
+		lea	(a1,d0.w),a1
+		move.w	(v_jpadhold2p2).w,(a1)+
+		move.w	obStatus(a0),(a1)+ ; Copies `status` AND the byte after it...
+		move.b	obGfx(a0),(a1)+
+
 .dontrecord:
 		rts
 ; End of function Tails_RecordPosition
@@ -797,6 +836,7 @@ Tails_Water:
 
 ; Obj02_MdNormal:
 Tails_MdNormal:
+		bsr.w	Sonic_SwitchToPartner
                 move.b  #$00, (f_doublejumpp2).w              ; clear jump flag
 		bsr.w	TailsSetHeight
 		bsr.w	Tails_SpinDash

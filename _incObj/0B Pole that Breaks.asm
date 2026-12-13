@@ -31,13 +31,14 @@ Pole_Main:	; Routine 0
 
 Pole_Action:	; Routine 2
 		lea	(v_player).w,a1		;first check player 1
-		move.w	(v_jpadhold2).w,d1	;here are inputs
+		move.w	(v_jpadhold1).w,d1	;here are inputs
 		moveq	#0,d5			;p1 bit
 		bsr.s	.grabbed
 .tailsgrab:
 		lea	(v_player2).w,a1		;then check player 2
-		move.w	(v_jpadhold2p2).w,d1		;logical input here
+		move.w	(v_jpadhold2p2).w,d1	;use p2 logical controls
 		moveq	#1,d5				;p2 bit
+
 .grabbed:
 		btst	d5,pole_grabbed(a0) ; has pole already been grabbed?		;was tst.b
 		beq.w	.grab		; if not, branch

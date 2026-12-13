@@ -34,22 +34,24 @@ ESon_Main2:
 		clr.b	obStatus(a0)
 		move.b	#2,obPriority(a0)
 		move.b	#0,obFrame(a0)
-		cmpa.w	(v_tailstails+objoff_3E).w,a0	;is the tails object attached to P1?
-		bne.s	.dontdeletetails		;if not, don't delete the tails
-		move.b	#0,(v_tailstails).w ; delete tails' tails object
-.dontdeletetails:
 		move.w	#80,eson_time(a0) ; set duration for Sonic to pause
 
+		cmpa.w	(v_tailstails+objoff_3E).w,a0	;is the tails object attached to P1?
+		bne.s	ESon_MakeEmeralds		;if not, don't delete the tails
+		move.b	#0,(v_tailstails).w ; delete tails' tails object
 ESon_MakeEmeralds:
 		; Routine 2
-		move.b	#1,(f_playerctrl2).w		;freeze p2
 		subq.w	#1,eson_time(a0) ; subtract 1 from duration
 		bne.s	ESon_Wait
 		addq.b	#2,ob2ndRout(a0)
 		move.w	#1,obAnim(a0)
 		move.b	#id_EndChaos,(v_endemeralds).w ; load chaos emeralds objects
-		cmpi.b	#id_TailsPlayer,(v_player2+obID)	;does p2 tails exist?
-		bne.s	ESon_Wait		;if not, skip relevant code
+
+		tst.b	(v_player2+obID)	;does any p2 exist?
+		beq.s	ESon_Wait		;if not, skip relevant code
+		cmpi.b	#id_KnucklesPlayer,(v_player2+obID)	;does valid players exist?
+		bgt.s	ESon_Wait		;if not, skip relevant code
+		move.b	#1,(f_playerctrl2).w		;freeze p2
 		move.b	#id_LookUp,(v_player2+obAnim).w	;make p2 look up
 
 ESon_Wait:
@@ -87,12 +89,7 @@ ESon_Wait2:
 ; ===========================================================================
 
 Obj87_MakeLogo:	; Routine $C
-		cmpi.b	#id_TailsPlayer,(v_player2+obID)	;does p2 tails exist?
-		bne.s	.skipp2tails		;if not, skip relevant code
-		move.b	#1,(f_playerctrl2).w		;freeze p2
-		move.b	#id_Wait,(v_player2+obAnim).w	;make p2 look in surprise
-		move.b	#$21,(v_player2+obAniFrame).w
-.skipp2tails:
+		bsr.s	Obj87_SurpriseP2
 		subq.w	#1,eson_time(a0)
 		bne.s	ESon_Wait3
 		addq.b	#2,ob2ndRout(a0)
@@ -101,6 +98,21 @@ Obj87_MakeLogo:	; Routine $C
 		move.b	#id_EndSTH,(v_endlogo).w ; load "SONIC THE HEDGEHOG" object
 
 ESon_Wait3:
+		rts
+Obj87_SurpriseP2:
+		cmpi.b	#id_SonicPlayer,(v_player2+obID)	;does p2 Sonic exist?
+		beq.s	.sonicsurprise		;if not, skip relevant code
+		cmpi.b	#id_TailsPlayer,(v_player2+obID)	;does p2 tails exist?
+		bne.s	.skipp2tails		;if not, skip relevant code
+		move.b	#1,(f_playerctrl2).w		;freeze p2
+		move.b	#id_Wait,(v_player2+obAnim).w	;make p2 look in surprise
+		move.b	#$21,(v_player2+obAniFrame).w	
+		rts
+.sonicsurprise:
+		move.b	#1,(f_playerctrl2).w		;freeze p2
+		move.b	#id_Wait,(v_player2+obAnim).w	;make p2 look in surprise
+		move.b	#$C,(v_player2+obAniFrame).w	
+.skipp2tails:
 		rts
 ; ===========================================================================
 
@@ -112,6 +124,7 @@ Obj87_Animate:	; Rountine 4, $A, $E, $12
 Obj87_Leap:	; Routine $10
 		subq.w	#1,eson_time(a0)
 		bne.s	ESon_Wait4
+		bsr.s	Obj87_SurpriseP2
 		addq.b	#2,ob2ndRout(a0)
 		move.l	#Map_ESon,obMap(a0)
 		move.w	#make_art_tile(ArtTile_Ending_Sonic,0,0),obGfx(a0)
@@ -120,11 +133,6 @@ Obj87_Leap:	; Routine $10
 		move.b	#2,obPriority(a0)
 		move.b	#5,obFrame(a0)
 		move.b	#2,obAnim(a0)	; use "leaping" animation
-		cmpi.b	#id_TailsPlayer,(v_player2+obID)	;does p2 tails exist?
-		bne.s	.skipp2tails		;if not, skip relevant code
-		move.b	#1,(f_playerctrl2).w		;freeze p2
-		move.b	#id_Wait,(v_player2+obAnim).w	;make p2 look in surprise
-		move.b	#$21,(v_player2+obAniFrame).w
 .skipp2tails:
 		move.b	#id_EndSTH,(v_endlogo).w ; load "SONIC THE HEDGEHOG" object
 		cmpa.w	(v_tailstails+objoff_3E).w,a0	;is the tails object attached to P1?

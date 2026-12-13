@@ -11,11 +11,14 @@ Tails_Flight:
 		btst	#bitUp,(v_jpadhold2p2).w ; is up being pressed?
 		bne.s	.skipcpucheck		;if yes, enable flying even with cpu
 		tst.w	(v_tailscontrol).w	;is Tails CPU controlled?
-		beq.s	rts_TailsFlight		;if yes, don't fly
+		bne.s	.skipcpucheck		;if not, fly
+		cmpa.w	#v_player,a0		;is p1?
+		beq.s	.skipcpucheck		;if yes, fly
+		rts
 .skipcpucheck:
 		; we already checked this earlier...
 		btst	#2,obStatus(a0)
-		beq.s	Offset_0x00E382
+		beq.s	.dontclearroll
 		bclr	#2,obStatus(a0)
 		;move.b	Obj_Height_2(a0),d1			
 		;move.b	Obj_Height_3(a0),Obj_Height_2(a0)
@@ -25,7 +28,8 @@ Tails_Flight:
 		;add.w	d1,obY(a0)
 		;move.b	#id_Walk,obAnim(a0)
 
-Offset_0x00E382:
+;Offset_0x00E382:
+.dontclearroll:
 		move.b	#1,(f_doublejumpp2).w
 		andi.b	#btnB|btnC,d0
 		beq.s	.20anim

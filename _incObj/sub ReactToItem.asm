@@ -342,7 +342,7 @@ HurtSonic:
 		bne.s	.player2hurt		;if not, branch
 		cmpi.b	#id_TailsPlayer,obID(a0) ; is this Tails object
 		beq.s	.player2hurt
-		clr.w	spindash_counter(a0)	; clear Spin Dash counter 
+		clr.w	(v_spindashcount).w	; clear Spin Dash counter 
 		bra.s	.afterremovespindash
 .player2hurt:
 		clr.w	(v_spindashcountp2).w	; clear Spin Dash counter 

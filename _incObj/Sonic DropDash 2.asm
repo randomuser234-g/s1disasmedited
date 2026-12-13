@@ -3,6 +3,12 @@ Sonic_DropDash:
 		beq.w	rts_SonicDropDash	;if yes, must be turned off
 		btst	#bitUp,(v_jpadhold2).w	;is holding up?
 		bne.w	rts_SonicDropDash	;if yes, branch (work with calling tails to fly)
+		tst.w	(v_tailscontrol).w	;is Sonic CPU controlled?
+		bne.s	.skipcpucheck		;if not, dropdash
+		cmpa.w	#v_player,a0		;is p1?
+		beq.s	.skipcpucheck		;if yes, dropdash
+		rts
+.skipcpucheck
 		tst.b	(f_tailscarrysonic).w	;is tails carrying sonic?
 		bne.w	rts_SonicDropDash	;if yes, don't perform a dropdash
 		cmpi.b	#id_Transform,obAnim(a0)			; is Sonic transforming?

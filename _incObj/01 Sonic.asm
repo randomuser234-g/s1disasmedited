@@ -4,6 +4,8 @@
 
 ; Obj01:
 SonicPlayer:
+		cmpa.w	#v_player,a0	;is Sonic player 1?
+		bne.w	Sonic_Normal	;if not, don't do debug mode	
 		tst.w	(v_debuguse).w	; is debug mode being used?
 		beq.s	Sonic_Normal	; if not, branch
 		jmp	(DebugMode).l
@@ -41,12 +43,17 @@ Sonic_Main:	; Routine 0
 		move.b	#4,obRender(a0)
 		move.b	#0,(v_super).w	; turn off Super
 		move.b	#0,(v_shoes).w	; turn off speed shoes
+		cmpa.w	#v_player,a0	;is Tails player 1?
+		bne.w	Sonic_Control	;if not, don't set speed
 		move.w	#$600,(v_sonspeedmax).w ; Sonic's top speed
 		move.w	#$C,(v_sonspeedacc).w ; Sonic's acceleration
 		move.w	#$80,(v_sonspeeddec).w ; Sonic's deceleration
 
 ; Obj01_Control:
 Sonic_Control:	; Routine 2
+		cmpa.w	#v_player,a0	;is Sonic player 1?
+		bne.w	.player2	;if not, player 2 controls
+
 		bsr.w	Sonic_PanCamera		; Run extended camera panning calculations
 		tst.w	(f_debugmode).w	; is debug cheat enabled?
 		beq.s	.nodebug	; if not, branch
@@ -56,7 +63,14 @@ Sonic_Control:	; Routine 2
 		clr.b	(f_lockctrl).w
 		rts
 ; ===========================================================================
-
+.player2:
+		tst.b	(f_lockctrlp2).w	; are controls locked?
+		bne.s	.noplayermove	; if yes, branch
+		move.w	(v_jpadhold1p2).w,(v_jpadhold2).w ; enable joypad control
+		move.w	(v_jpadhold2).w,(v_jpadhold2p2).w
+.noplayermove:
+		bsr.w	TailsCPU_Control
+		bra.s	.p2checkiflocked
 .nodebug:
 		tst.b	(f_lockctrl).w	; are controls locked?
 		bne.s	.ignorecontrols	; if yes, branch
@@ -64,6 +78,11 @@ Sonic_Control:	; Routine 2
 
 .ignorecontrols:
 		btst	#0,(f_playerctrl).w ; are controls locked?
+		beq.s	.controlsnotlocked	;if not, branch
+		move.b	#0,(f_doublejump).w	;remove doublejump
+		bra.s	.ignoremodes		;then ignore modes
+.p2checkiflocked:
+		btst	#0,(f_playerctrl2).w ; are controls locked?
 		beq.s	.controlsnotlocked	;if not, branch
 		move.b	#0,(f_doublejump).w	;remove doublejump
 		bra.s	.ignoremodes		;then ignore modes
@@ -89,11 +108,19 @@ Sonic_Control:	; Routine 2
 
 .nowindtunnel:
 		bsr.w	Sonic_Animate
+		cmpa.w	#v_player,a0	
+		bne.s	.player2chkctrl
 		tst.b	(f_playerctrl).w
 		bmi.s	.ignoreobjcoll
+		bra.s	.reacttoitem
+.player2chkctrl:
+		tst.b	(f_playerctrl2).w
+		bmi.s	.ignoreobjcoll
+.reacttoitem
 		jsr	(ReactToItem).l
 
 .ignoreobjcoll:
+
 		bsr.w	Sonic_Loops
 		bsr.w	Sonic_LoadGfx
 		rts
@@ -133,6 +160,9 @@ Sonic_Display:
 		jsr	(DisplaySprite).l
 
 .chkinvincible:
+		cmpa.w	#v_player,a0	;is Sonic player 1?
+		bne.w	.exit	;if not, don't do this
+
 		tst.b	(v_invinc).w	; does Sonic have invincibility?
 		beq.s	.chkshoes	; if not, branch
 		tst.w	invtime(a0)	; check time remaining for invinciblity
@@ -194,6 +224,8 @@ Sonic_Display:
 
 ; Sonic_RecordPos:
 Sonic_RecordPosition:
+		cmpa.w	#v_player,a0	;is Sonic player 1?
+		bne.w	.dontrecord	;if not, do not record player position
 		move.w	(v_trackpos).w,d0
 		lea	(v_tracksonic).w,a1
 		lea	(a1,d0.w),a1
@@ -205,6 +237,7 @@ Sonic_RecordPosition:
 		move.w	(v_jpadhold2).w,(a1)+
 		move.w	obStatus(a0),(a1)+ ; Copies `status` AND the byte after it...
 		move.b	obGfx(a0),(a1)+
+.dontrecord:
 		rts
 ; End of function Sonic_RecordPosition
 
@@ -230,6 +263,10 @@ Sonic_Water:
 		bge.s	.abovewater	; if yes, branch
 		bset	#6,obStatus(a0)
 		bne.s	.exit
+
+		cmpa.w	#v_player,a0	;is Sonic player 1?
+		bne.w	.skipspeedslow	;if not, don't set speed
+
 		bsr.w	ResumeMusic
 		move.b	#id_DrownCount,(v_sonicbubbles).w ; load bubbles object from Sonic's mouth
 		move.b	#$81,(v_sonicbubbles+obSubtype).w
@@ -254,6 +291,10 @@ Sonic_Water:
 .abovewater:
 		bclr	#6,obStatus(a0)
 		beq.s	.exit
+
+		cmpa.w	#v_player,a0	;is Sonic player 1?
+		bne.w	.skipspeedslow	;if not, don't set speed
+
 		bsr.w	ResumeMusic
 		tst.b	(v_super).w	; is Sonic Super?
 		bne.s	.speedshoesexitwater		; if yes, branch
@@ -286,8 +327,9 @@ Sonic_Water:
 ; Obj01_MdNormal:
 Sonic_MdNormal:
 		;bsr.w	TailsHeight
-		bsr.w	Sonic_SpinDash
+		bsr.w	Sonic_SwitchToPartner
 		bsr.w	Sonic_Peelout
+		bsr.w	Sonic_SpinDash
 		bsr.w	Sonic_Jump
 		bsr.w	Sonic_SlopeResist
 		bsr.w	Sonic_Move
@@ -425,6 +467,10 @@ Sonic_LookUp:
 		btst	#bitUp,(v_jpadhold2).w ; is up being pressed?
 		beq.s	Sonic_Duck	; if not, branch
 		move.b	#id_LookUp,obAnim(a0) ; use "looking up" animation
+
+		cmpa.w	#v_player,a0	;is Sonic player 1?
+		bne.w	loc_12FC2	;if not, do not look up
+
 		cmpi.w	#$C8,(v_lookshift).w
 		beq.s	loc_12FC2
 		addq.w	#2,(v_lookshift).w
@@ -435,6 +481,10 @@ Sonic_Duck:
 		btst	#bitDn,(v_jpadhold2).w ; is down being pressed?
 		beq.s	Sonic_ResetScr	; if not, branch
 		move.b	#id_Duck,obAnim(a0) ; use "ducking" animation
+
+		cmpa.w	#v_player,a0	;is Sonic player 1?
+		bne.w	loc_12FC2	;if not, do not look up
+
 		cmpi.w	#8,(v_lookshift).w
 		beq.s	loc_12FC2
 		subq.w	#2,(v_lookshift).w
@@ -443,6 +493,9 @@ Sonic_Duck:
 
 ; Obj01_ResetScr
 Sonic_ResetScr:
+		cmpa.w	#v_player,a0	;is Sonic player 1?
+		bne.s	loc_12FC2	;if not, don't touch the camera
+
 		cmpi.w	#$60,(v_lookshift).w ; is screen in its default position?
 		beq.s	loc_12FC2	; if yes, branch
 		bcc.s	loc_12FBE
@@ -813,6 +866,9 @@ Obj01_JumpMove:
 		move.w	d0,obVelX(a0)	; change Sonic's horizontal speed
 
 Obj01_ResetScr2:
+		cmpa.w	#v_player,a0	;is Tails player 1?
+		bne.s	loc_132A4	;if not, don't touch the camera
+
 		cmpi.w	#$60,(v_lookshift).w ; is the screen in its default position?
 		beq.s	loc_132A4	; if yes, branch
 		bcc.s	loc_132A0
@@ -1503,8 +1559,11 @@ Sonic_ResetOnFloor:
 		clr.w	(v_spindashcount).w
 .notball:
 		move.b	#0,jumping(a0)	; clear jump flag.
-		move.w	#0,(v_itembonus).w	; clear enemy score chain.
 		clr.b	(f_doublejump).w
+		cmpa.w	#v_player,a0	;is Sonic player 1?
+		bne.s	.notplayer1	;if not, do not reset the score chain
+		move.w	#0,(v_itembonus).w	; clear enemy score chain.
+.notplayer1:
 		rts
 ; End of function Sonic_ResetOnFloor
 
@@ -1590,6 +1649,17 @@ Sonic_Death:	; Routine 6
 
 
 GameOver:
+	cmpa.w	#v_player,a0	;is Tails player 1?
+	beq.w	.gameover	;if not, don't end the game, just respawn player 2
+	move.b	#0,spindash_flag(a0)
+	move.w	(v_limitbtm2).w,d0
+	addi.w	#$100,d0
+	cmp.w	obY(a0),d0
+	bge.w	locret_13900
+	move.b	#2,obRoutine(a0)
+	bra.w	TailsCPU_Despawn
+.gameover:
+
 	if FixBugs
 		; Fix the death boundary bug
 		; https://info.sonicretro.org/SCHG_How-to:Fix_the_death_boundary_bug
@@ -2078,3 +2148,39 @@ Sonic_LoadGfx:
 
 		include		"_incObj/Sonic DropDash 2.asm"
 ; End of function Sonic_LoadGfx
+
+Sonic_SwitchToPartner:
+		tst.b	(v_havepartner).w		;is partner toggled?
+		beq.s	.noswitch			;if not, don't switch
+		btst	#bitC,(v_jpadpress1).w		;did you press C?
+		beq.s	.noswitch			;if not, branch
+		tst.b	(f_playerctrl).w		;is Sonic frozen?
+		bne.s.	.noswitch			;if yes, don't switch
+		tst.b	(f_playerctrl2).w		;is Tails frozen?
+		bne.s.	.noswitch			;if yes, don't switch
+		tst.b	(f_lockctrl).w		;is Sonic unable to control?
+		bne.s.	.noswitch			;if yes, don't switch
+		tst.b	(f_lockctrlp2).w		;is Tails unable to control?
+		bne.s.	.noswitch			;if yes, don't switch
+		cmpi.b	#id_Wait,(v_player+obAnim).w	;standing still?
+		bne.s	.noswitch			;if not, don't switch
+		cmpi.b	#id_Wait,(v_player2+obAnim).w	;standing still?
+		bne.s	.noswitch			;if not, don't switch
+		addq.l	#4,sp				;delay all other routines
+
+		move.b	(v_player+obID).w,(v_player+obRoutine).w	;back up id to obRoutine
+		move.b	(v_player2+obID).w,(v_player2+obRoutine).w
+		move.b	(v_player+obRoutine).w,(v_player2+obID).w	;switch characters
+		move.b	(v_player2+obRoutine).w,(v_player+obID).w	
+		clr.b	(v_player+obRoutine).w				;clear obRoutine
+		clr.b	(v_player2+obRoutine).w
+		clr.b	(v_player+obAnim).w				;clear animations
+		clr.b	(v_player2+obAnim).w
+		clr.b	(v_player+obPrevAni).w				;clear animations
+		clr.b	(v_player2+obPrevAni).w
+		move.w	(v_player+obX).w,(v_player2+obX).w
+		move.w	(v_player+obY).w,(v_player2+obY).w
+		move.w	#sfx_Switch,d0
+		jmp	(QueueSound2).l	; play "blip" sound
+.noswitch:	
+		rts
