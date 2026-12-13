@@ -3125,11 +3125,14 @@ Level_SkipTtlCard:
 		bsr.w	LZWaterFeatures
 		jsr	InitPlayers
 		tst.w	(f_demo).w
-		bmi.s	Level_ChkDebug
+		bmi.w	Level_ChkDebug
 		move.b	#id_HUD,(v_hud).w ; load HUD object
-		bra.s	Level_ChkDebug
+		bra.w	Level_ChkDebug
 InitPlayers:
-	.alone:
+		move.w	#0,(v_tailscpuroutine).w
+		move.w	#0,(v_tailscontrol).w	;set tails variables to 0 by default
+		move.w	#0,(v_tailsrespawn).w
+
 		cmpi.b	#0,(v_character).w	; is the multiple character flag set to 0 (Sonic)?
 		bne.s	.tailsalone		; if not, check for Tails alone
 		move.b	#id_SonicPlayer,(v_player).w ; load Sonic object
@@ -3140,9 +3143,7 @@ InitPlayers:
 		cmpi.b	#1,(v_character).w	; is the multiple character flag set to 0 (Sonic)?
 		bne.s	.knucklesalone		; if not, check for Knuckles alone
 		move.b	#id_TailsPlayer,(v_player).w ; load Tails object
-		move.w	#0,(v_tailscpuroutine).w
-		move.w	#1,(v_tailscontrol).w	;make sure he's set as human controlled so flying is possible
-		move.w	#0,(v_tailsrespawn).w
+		bsr.s	.loadpartner
 		rts
 	.knucklesalone:
 		move.b	#id_KnucklesPlayer,(v_player).w ; load Knuckles object
@@ -3152,6 +3153,10 @@ InitPlayers:
 		cmpi.b	#1,(v_havepartner).w	; is the partner flag on
 		bne.s	.dontloadpartner		; if not, don't load partner
 		move.b	#id_TailsPlayer,(v_player2).w ; load Tails object
+		cmpi.b	#id_TailsPlayer,(v_player+obID).w	;is player 1 tails?
+		bne.s	.dontloadsonic				;if yes, don't load sonic
+		move.b	#id_SonicPlayer,(v_player2).w ; load Sonic object
+	.dontloadsonic:
 		move.w	(v_player+obX).w,(v_player2+obX).w ;load Tails at Sonic's x and y coordinates
 		move.w	(v_player+obY).w,(v_player2+obY).w
 		subi.w	#$20,(v_player2+obX).w		;then move him to the left
@@ -4218,14 +4223,15 @@ End_LoadSonic:
 		move.b	#1,(f_lockctrl).w ; lock controls
 		move.w	#(btnL<<8),(v_jpadhold2).w ; move Sonic to the left
 		move.w	#-$800,(v_player+obInertia).w ; set Sonic's speed
+		cmpi.b	#id_SonicPlayer,(v_player2+obID)	;does p2 sonic exist?
+		beq.s	.p2tailsrun		;if yes, run relevant code
 		cmpi.b	#id_TailsPlayer,(v_player2+obID)	;does p2 tails exist?
 		bne.s	.skipp2tails		;if not, skip relevant code
 ;make tails run with sonic
-	move.w	#0,(v_tailscontrol).w
-	move.w	#0,(v_tailsrespawn).w
-	move.w	#6,(v_tailscpuroutine).w	; => TailsCPU_Normal
-	move.b	#$0,(f_playerctrl2).w
-	move.b	#id_Walk,obAnim(a0)
+.p2tailsrun:
+		move.w	#6,(v_tailscpuroutine).w	; => TailsCPU_Normal
+		move.b	#$0,(f_playerctrl2).w
+		move.b	#id_Walk,obAnim(a0)
 		move.b	#1,(f_lockctrlp2).w ; lock controls
 		bset	#0,(v_player2+obStatus).w ; make Tails face left
 		move.w	#(btnL<<8),(v_jpadhold2p2).w ; move Tails to the left
@@ -4333,6 +4339,7 @@ End_SlowFade:
 
 
 End_MoveSonic:
+		move.w	#$FF,(v_tailscontrol).w
 		move.b	(v_sonicend).w,d0
 		bne.s	End_MoveSon2
 		bsr.s	.end_MoveTails
@@ -4345,16 +4352,17 @@ End_MoveSonic:
 		rts
 ;added p2 tails specific ending code
 .end_MoveTails:
+		cmpi.b	#id_SonicPlayer,(v_player2+obID)	;does p2 sonic exist?
+		beq.s	.chktailsrun		;if yes, run relevant code
 		cmpi.b	#id_TailsPlayer,(v_player2+obID)	;does p2 tails exist?
 		bne.s	.skipp2tails		;if not, skip relevant code
-		btst	#0,(v_player2+obStatus).w			;is tails facing right?
-		beq.s	.skipp2tails					;if yes, branch
-		cmpi.w	#$90,(v_player2+obX).w ; has Tails passed $70 on x-axis?
+.chktailsrun:
+		cmpi.w	#$C0,(v_player2+obX).w ; has Tails passed $70 on x-axis?
 		bhs.s	.skipp2tails	; if not, branch
 		clr.w	(v_player2+obInertia).w
 		clr.w	(v_jpadhold2p2).w 				; stop moving Tails to the right
 		move.b	#id_Wait,(v_player2+obAnim).w			;standing animation
-		bclr	#0,(v_player2+obStatus).w			;face right
+		move.b	#1,(f_playerctrl2).w				;freeze p2
 .skipp2tails:
 		rts
 ; ===========================================================================
