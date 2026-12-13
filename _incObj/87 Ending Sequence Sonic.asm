@@ -47,9 +47,9 @@ ESon_MakeEmeralds:
 		move.w	#1,obAnim(a0)
 		move.b	#id_EndChaos,(v_endemeralds).w ; load chaos emeralds objects
 
-		tst.b	(v_player2+obID)	;does any p2 exist?
+		tst.b	(v_player2+obID).w	;does any p2 exist?
 		beq.s	ESon_Wait		;if not, skip relevant code
-		cmpi.b	#id_KnucklesPlayer,(v_player2+obID)	;does valid players exist?
+		cmpi.b	#id_KnucklesPlayer,(v_player2+obID).w	;does valid players exist?
 		bgt.s	ESon_Wait		;if not, skip relevant code
 		move.b	#1,(f_playerctrl2).w		;freeze p2
 		move.b	#id_LookUp,(v_player2+obAnim).w	;make p2 look up
@@ -100,9 +100,9 @@ Obj87_MakeLogo:	; Routine $C
 ESon_Wait3:
 		rts
 Obj87_SurpriseP2:
-		cmpi.b	#id_SonicPlayer,(v_player2+obID)	;does p2 Sonic exist?
+		cmpi.b	#id_SonicPlayer,(v_player2+obID).w	;does p2 Sonic exist?
 		beq.s	.sonicsurprise		;if not, skip relevant code
-		cmpi.b	#id_TailsPlayer,(v_player2+obID)	;does p2 tails exist?
+		cmpi.b	#id_TailsPlayer,(v_player2+obID).w	;does p2 tails exist?
 		bne.s	.skipp2tails		;if not, skip relevant code
 		move.b	#1,(f_playerctrl2).w		;freeze p2
 		move.b	#id_Wait,(v_player2+obAnim).w	;make p2 look in surprise
