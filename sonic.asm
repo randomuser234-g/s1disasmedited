@@ -3133,21 +3133,21 @@ InitPlayers:
 		move.w	#0,(v_tailscontrol).w	;set tails variables to 0 by default
 		move.w	#0,(v_tailsrespawn).w
 
-		cmpi.b	#0,(v_character).w	; is the multiple character flag set to 0 (Sonic)?
+		tst.b	(v_character).w	; is the multiple character flag set to 0 (Sonic)?
 		bne.s	.tailsalone		; if not, check for Tails alone
 		move.b	#id_SonicPlayer,(v_player).w ; load Sonic object
-		jsr	.loadpartner
+		bsr.s	.loadpartner
 		rts
 
 	.tailsalone:
-		cmpi.b	#1,(v_character).w	; is the multiple character flag set to 0 (Sonic)?
-		bne.s	.knucklesalone		; if not, check for Knuckles alone
+		cmpi.b	#1,(v_character).w	; is the multiple character flag set to 1 (Tails)?
+		bne.s	.knucklesalone		; if not, assume Knuckles alone
 		move.b	#id_TailsPlayer,(v_player).w ; load Tails object
 		bsr.s	.loadpartner
 		rts
 	.knucklesalone:
 		move.b	#id_KnucklesPlayer,(v_player).w ; load Knuckles object
-		jsr	.loadpartner
+		bsr.s	.loadpartner
 		rts
 	.loadpartner:
 		cmpi.b	#1,(v_havepartner).w	; is the partner flag on
@@ -4223,9 +4223,9 @@ End_LoadSonic:
 		move.b	#1,(f_lockctrl).w ; lock controls
 		move.w	#(btnL<<8),(v_jpadhold2).w ; move Sonic to the left
 		move.w	#-$800,(v_player+obInertia).w ; set Sonic's speed
-		cmpi.b	#id_SonicPlayer,(v_player2+obID)	;does p2 sonic exist?
+		cmpi.b	#id_SonicPlayer,(v_player2+obID).w	;does p2 sonic exist?
 		beq.s	.p2tailsrun		;if yes, run relevant code
-		cmpi.b	#id_TailsPlayer,(v_player2+obID)	;does p2 tails exist?
+		cmpi.b	#id_TailsPlayer,(v_player2+obID).w	;does p2 tails exist?
 		bne.s	.skipp2tails		;if not, skip relevant code
 ;make tails run with sonic
 .p2tailsrun:
@@ -4352,9 +4352,9 @@ End_MoveSonic:
 		rts
 ;added p2 tails specific ending code
 .end_MoveTails:
-		cmpi.b	#id_SonicPlayer,(v_player2+obID)	;does p2 sonic exist?
+		cmpi.b	#id_SonicPlayer,(v_player2+obID).w	;does p2 sonic exist?
 		beq.s	.chktailsrun		;if yes, run relevant code
-		cmpi.b	#id_TailsPlayer,(v_player2+obID)	;does p2 tails exist?
+		cmpi.b	#id_TailsPlayer,(v_player2+obID).w	;does p2 tails exist?
 		bne.s	.skipp2tails		;if not, skip relevant code
 .chktailsrun:
 		cmpi.w	#$C0,(v_player2+obX).w ; has Tails passed $70 on x-axis?
