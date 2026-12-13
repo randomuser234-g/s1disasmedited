@@ -77,17 +77,6 @@ Sonic_ChargingContPeelout:
 		rts
 
 Sonic_ContPeelout_ResetScr:
-		addq.l	#4,sp
-		cmpi.w	#(224/2)-16,(v_lookshift).w
-		beq.s	Sonic_ContPeeloutAngle
-		bhs.s	+
-		addq.w	#4,(v_lookshift).w
-+		subq.w	#2,(v_lookshift).w
-
-Sonic_ContPeeloutAngle:
-		bsr.w	Sonic_LevelBound
-		bsr.w	Sonic_AnglePos
-		move.w	#$60,(v_lookshift).w
-		rts
+		jmp	Sonic_Peelout_ResetScr
 
 ; End of function Sonic_UpdatePeelout

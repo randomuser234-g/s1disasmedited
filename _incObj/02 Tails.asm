@@ -79,7 +79,8 @@ Tails_Control:	; Routine 2
 		tst.b	(f_lockctrl).w	; are controls locked?
 		bne.s	.ignorecontrols	; if yes, branch
 		move.w	(v_jpadhold1).w,(v_jpadhold2p2).w ; enable joypad control
-		;move.w	(v_jpadhold1).w,(v_jpadhold2).w ; enable joypad control
+		;note when disabled, matches behavior when 2p sonic exists, desync easily
+		move.w	(v_jpadhold1).w,(v_jpadhold2).w ; enable joypad control
 		bra.s	.ignorecontrols
 ; ===========================================================================
 .player2:

@@ -126,6 +126,8 @@ Sonic_ChargingSpinDash:			; If still charging the dash...
 
 Sonic_SpinDash_ResetScr:
 		addq.l	#4,sp
+		cmpa.w	#v_player,a0	;is Tails player 1?
+		bne.s	Sonic_SpinDashAngle	;if not, don't touch the camera
 		cmpi.w	#(224/2)-16,(v_lookshift).w
 		beq.s	Sonic_SpinDashAngle
 		bhs.s	+
@@ -135,7 +137,10 @@ Sonic_SpinDash_ResetScr:
 Sonic_SpinDashAngle:
 		bsr.w	Sonic_LevelBound
 		bsr.w	Sonic_AnglePos
+		cmpa.w	#v_player,a0	;is Tails player 1?
+		bne.s	.end	;if not, don't touch the camera
 		move.w	#$60,(v_lookshift).w
+.end:
 		rts
 
 ; End of function Sonic_UpdateSpinDash

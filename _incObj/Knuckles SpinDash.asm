@@ -111,6 +111,8 @@ Knuckles_ChargingSpindash:			; If still charging the dash...
 
 Knuckles_Spindash_ResetScr:
 		addq.l	#4,sp
+		cmpa.w	#v_player,a0	;is Knuckles player 1?
+		bne.s	Knuckles_SpinDashAngle	;if not, don't touch the camera
 		cmpi.w	#(224/2)-16,(v_lookshift).w
 		beq.s	Knuckles_SpinDashAngle
 		bhs.s	+
@@ -120,6 +122,9 @@ Knuckles_Spindash_ResetScr:
 Knuckles_SpinDashAngle:
 		jsr	Knuckles_LevelBound
 		jsr	Sonic_AnglePos
+		cmpa.w	#v_player,a0	;is Knuckles player 1?
+		bne.s	.end	;if not, don't touch the camera
 		move.w	#$60,(v_lookshift).w
+.end
 		rts
 ; End of function Knuckles_UpdateSpindash

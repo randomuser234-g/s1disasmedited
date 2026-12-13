@@ -114,6 +114,8 @@ Sonic_ChargingPeelout:			; If still charging the dash...
 
 Sonic_Peelout_ResetScr:
 		addq.l	#4,sp
+		cmpa.w	#v_player,a0	;is Sonic player 1?
+		bne.s	Sonic_PeeloutAngle	;if not, don't touch the camera
 		cmpi.w	#(224/2)-16,(v_lookshift).w
 		beq.s	Sonic_PeeloutAngle
 		bhs.s	+
@@ -123,7 +125,10 @@ Sonic_Peelout_ResetScr:
 Sonic_PeeloutAngle:
 		bsr.w	Sonic_LevelBound
 		bsr.w	Sonic_AnglePos
+		cmpa.w	#v_player,a0	;is Tails player 1?
+		bne.s	.end	;if not, don't touch the camera
 		move.w	#$60,(v_lookshift).w
+.end:
 		rts
 
 ; End of function Sonic_UpdatePeelout
