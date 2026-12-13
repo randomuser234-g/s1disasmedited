@@ -43,9 +43,9 @@ Sonic_Main:	; Routine 0
 		move.b	#4,obRender(a0)
 		cmpa.w	#v_player,a0	;is Tails player 1?
 		bne.w	Sonic_Control	;if not, don't set speed
-		;move.w	#$600,(v_sonspeedmax).w ; Sonic's top speed
-		;move.w	#$C,(v_sonspeedacc).w ; Sonic's acceleration
-		;move.w	#$80,(v_sonspeeddec).w ; Sonic's deceleration
+		move.w	#$600,(v_sonspeedmax).w ; Sonic's top speed
+		move.w	#$C,(v_sonspeedacc).w ; Sonic's acceleration
+		move.w	#$80,(v_sonspeeddec).w ; Sonic's deceleration
 
 ; Obj01_Control:
 Sonic_Control:	; Routine 2
@@ -2147,7 +2147,8 @@ Sonic_LoadGfx:
 		include		"_incObj/Sonic DropDash 2.asm"
 ; End of function Sonic_LoadGfx
 
-Sonic_SwitchToPartner:
+Sonic_SwitchToPartner:	
+		rts
 		tst.b	(v_havepartner).w		;is partner toggled?
 		beq.w	.noswitch			;if not, don't switch
 		btst	#bitC,(v_jpadpress1).w		;did you press C?

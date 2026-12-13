@@ -39,9 +39,9 @@ Knuckles_Main:	; Routine 0
 		move.b	#2,obPriority(a0)
 		move.b	#$18,obActWid(a0)
 		move.b	#4,obRender(a0)
-		move.w	#$600,(v_sonspeedmax).w ; Knuckles's top speed
-		move.w	#$C,(v_sonspeedacc).w ; Knuckles's acceleration
-		move.w	#$80,(v_sonspeeddec).w ; Knuckles's deceleration
+		move.w	#$600,(v_sonspeedmax).w ; Sonic's top speed
+		move.w	#$C,(v_sonspeedacc).w ; Sonic's acceleration
+		move.w	#$80,(v_sonspeeddec).w ; Sonic's deceleration
 
 ; obj03_Control:
 Knuckles_Control:	; Routine 2
