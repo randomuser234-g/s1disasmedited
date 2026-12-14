@@ -102,6 +102,8 @@ ESon_Wait3:
 Obj87_SurpriseP2:
 		cmpi.b	#id_SonicPlayer,(v_player2+obID).w	;does p2 Sonic exist?
 		beq.s	.sonicsurprise		;if not, skip relevant code
+		cmpi.b	#id_KnucklesPlayer,(v_player2+obID).w	;does p2 Knuckles exist?
+		beq.s	.knucklessurprise		;if not, skip relevant code
 		cmpi.b	#id_TailsPlayer,(v_player2+obID).w	;does p2 tails exist?
 		bne.s	.skipp2tails		;if not, skip relevant code
 		move.b	#1,(f_playerctrl2).w		;freeze p2
@@ -112,6 +114,11 @@ Obj87_SurpriseP2:
 		move.b	#1,(f_playerctrl2).w		;freeze p2
 		move.b	#id_Wait,(v_player2+obAnim).w	;make p2 look in surprise
 		move.b	#$C,(v_player2+obAniFrame).w	
+		rts
+.knucklessurprise:
+		move.b	#1,(f_playerctrl2).w		;freeze p2
+		move.b	#id_Wait,(v_player2+obAnim).w	;make p2 look in surprise
+		move.b	#$68,(v_player2+obAniFrame).w	
 .skipp2tails:
 		rts
 ; ===========================================================================

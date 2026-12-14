@@ -157,13 +157,13 @@ OptionSelect2:
 		cmpi.w	#$8,d0		; have you selected item $5 (disable bonuses)?
 		bne.w	.badend	; if not, do nothing
 		move.b	#6,(v_emeralds).w	;set up good ending by giving all emeralds
-		bra.s	.playending		; if yes, branch
+		bra.w	.playending		; if yes, branch
 ;-----------------------------------------------------------------------------------------------------------
 	.badend:
 		cmpi.w	#$9,d0		; have you selected item $5 (bad ending)?
 		bne.w	.credits	; if not, do nothing
 		move.b	#0,(v_emeralds).w	;set up bad ending by not having emeralds
-		bra.s	.playending		; if yes, branch
+		bra.w	.playending		; if yes, branch
 ;-----------------------------------------------------------------------------------------------------------
 	.credits:
 		cmpi.w	#$A,d0		; have you selected item $A (credits)?
@@ -173,10 +173,23 @@ OptionSelect2:
 ;-----------------------------------------------------------------------------------------------------------
 	.reigonswap:
 		cmpi.w	#$C,d0		; have you selected item $C (reigon swap)?
-		bne.w	.goback	; if not, do nothing
+		bne.w	.partnerswap	; if not, do nothing
 		bchg	#7,(v_megadrive).w	;change between USA or JPN
 		move.b	#sfx_Ring,d0		; put value of Ring sound into d0
 		bsr.w	.optionplaysound
+;-----------------------------------------------------------------------------------------------------------
+	.partnerswap:
+		cmpi.w	#$D,d0		; have you selected item $D (partner swappable)?
+		bne.w	.goback	; if not, do nothing
+		addi.b	#1,(v_partnerswap).w	;change between swap or unswappable
+		cmpi.b	#2,(v_partnerswap).w
+		blt.s	.partnerswapok
+		clr.b	(v_partnerswap).w
+	.partnerswapok:
+		move.b	#sfx_Ring,d0		; put value of Ring sound into d0
+		bsr.w	.optionplaysound
+		jsr	LevSelTextLoad
+		jmp	LevelSelect
 ;-----------------------------------------------------------------------------------------------------------
 	.goback:
 		cmpi.w	#$13,d0		; have you selected item $13 (go back)?

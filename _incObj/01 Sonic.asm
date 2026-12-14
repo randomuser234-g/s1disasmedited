@@ -2206,10 +2206,15 @@ Sonic_SwitchToPartner:
 		;tst.b	(v_havepartner).w		;is partner toggled?
 		;beq.w	.noswitch			;if not, don't switch
 
+		tst.b	(v_partnerswap).w		;is partner swappable?
+		beq.w	.noswitch			;if not, don't switch
+		tst.w	(v_debuguse).w	; is debug mode being used?
+		bne.s	.noswitch	; if yes, don't switch
+
 		tst.b	(v_player2+obID).w			;does a p2 exist?
-		beq.w	.noswitch				;if not, don't fly sonic
+		beq.w	.noswitch				;if not, don't switch
 		cmpi.b	#id_KnucklesPlayer,(v_player2+obID).w	;is a valid player? (Sonic,Tails,Knux)
-		bgt.w	.noswitch				;if not, don't fly sonic
+		bgt.w	.noswitch				;if not, don't switch
 
 		tst.b	(f_playerctrl).w		;is Sonic frozen?
 		bne.w	.noswitch			;if yes, don't switch
@@ -2218,22 +2223,18 @@ Sonic_SwitchToPartner:
 		tst.b	(f_lockctrl).w		;is Sonic unable to control?
 		bne.w	.noswitch			;if yes, don't switch
 		tst.b	(f_lockctrlp2).w		;is Tails unable to control?
-		bne.s	.noswitch			;if yes, don't switch
+		bne.w	.noswitch			;if yes, don't switch
 		cmpi.b	#id_Wait,obAnim(a0)	;standing still?
 		bne.s	.noswitch			;if not, don't switch
 		cmpi.b	#id_Wait,(v_player2+obAnim).w	;standing still?
 		bne.s	.noswitch			;if not, don't switch
 		addq.l	#4,sp				;delay all other routines
 
-		;cmpi.b	#id_SuperAfterImg,(v_starsobj4+obID).w	;does afterimg exist
-		;bne.s	.noafterimg		
+		cmpi.b	#id_SuperAfterImg,(v_starsobj4+obID).w	;does afterimg exist
+		bne.s	.noafterimg		
 		move.l	(v_player2+obMap),(v_starsobj4+obMap).w	; load other player's mappings
 		;move.l	(v_player2+obGfx),(v_starsobj4+obGfx).w	; load other player's art tile
 .noafterimg
-		clr.b	(v_player+obAniFrame).w			;hide animation while players update
-		clr.b	(v_player2+obAniFrame).w			;hide animation while players update
-		move.b	#id_Null,(v_player+obAnim).w			;hide animation while players update
-		move.b	#id_Null,(v_player2+obAnim).w			;hide animation while players update
 		move.b	(v_player+obID).w,(v_player+obRoutine).w	;back up id to obRoutine
 		move.b	(v_player2+obID).w,(v_player2+obRoutine).w
 		move.b	(v_player+obRoutine).w,(v_player2+obID).w	;switch characters
@@ -2242,6 +2243,13 @@ Sonic_SwitchToPartner:
 		clr.b	(v_player2+obRoutine).w
 		clr.b	(v_tailstails+obRoutine).w
 		clr.b	(v_tailstails+obID).w		;"delete" tails tails
+		clr.w	(v_player+obFrame).w
+		clr.w	(v_player2+obFrame).w
+		move.b	#id_Null,(v_player+obAnim).w			;hide animation while players update
+		move.b	#id_Null,(v_player2+obAnim).w			;hide animation while players update
+		move.b	#id_Run,(v_player+obPrevAni).w
+		move.b	#id_Run,(v_player2+obPrevAni).w
+
 		move.w	(v_player+obX).w,(v_player2+obX).w
 		move.w	(v_player+obY).w,(v_player2+obY).w
 		move.w	#sfx_Switch,d0
