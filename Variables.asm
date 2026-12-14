@@ -274,7 +274,7 @@ v_lani4_time:		ds.b	1		; level graphics animation 4 - time until next frame
 v_lani5_frame:		ds.b	1		; level graphics animation 5 - current frame
 v_lani5_time:		ds.b	1		; level graphics animation 5 - time until next frame
 f_playerctrl2		ds.b	1		; used for Tails to pause only him
-f_slidemodep2:		ds.b	1		; LZ water slide mode for Tails			;was unused
+			ds.b	1		; LZ water slide mode for Tails	f_slidemodep2	;was used
 v_gfxbigring:		ds.w	1		; settings for giant ring graphics loading
 f_conveyrev:		ds.b	1		; flag set to reverse conveyor belts in LZ/SBZ
 v_obj63:		ds.b	6		; object 63 (LZ/SBZ platforms) variables
@@ -286,15 +286,15 @@ v_obj6B:		ds.b	1		; object 6B (SBZ stomper) variable
 f_lockctrl:		ds.b	1		; flag set to lock controls during ending sequence
 f_bigring:		ds.b	1		; flag set when Sonic collects the giant ring
 f_obj56:		ds.b	1		; object 56 flag
-f_lockctrlp2:	ds.b	1		; player 2 lock controls
+f_lockctrlp2:		ds.b	1		; player 2 lock controls
 f_tailscarrysonic:	ds.b	1		; flag for tails to be carrying sonic
-f_wtunnelmodep2:		ds.b	1		; LZ water tunnel mode but for Tails
+			ds.b	1		; LZ water tunnel mode but for Tails	f_wtunnelmodep2 unused
 v_tailscontrol:		ds.w	1	; how long until the CPU takes control
 v_tailsrespawn:		ds.w	1
-v_tailscpuroutine:		ds.w	1
-v_tailscputargetx:		ds.w	1
-v_tailscputargety:		ds.w	1
-v_tailsinteract:		ds.b	1	; object ID of last object stood on
+v_tailscpuroutine:	ds.w	1
+v_tailscputargetx:	ds.w	1
+v_tailscputargety:	ds.w	1
+v_tailsinteract:	ds.b	1	; object ID of last object stood on
 v_tailscpujump:		ds.b	1
 v_itembonus:		ds.w	1		; item bonus from broken enemies, blocks etc.
 v_timebonus:		ds.w	1		; time bonus at the end of an act
