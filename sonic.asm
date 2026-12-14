@@ -2082,7 +2082,7 @@ GM_Title:
 		locVRAM	ArtTile_Title_Sonic*tile_size
 		cmpi.b	#1,(v_character).w	; is the multiple character flag set to 1 (Tails)?
 		beq.s	.tailstitle		; if yes, load his titlescreen
-		cmpi.b	#3,(v_character).w	; is the multiple character flag set to 3 (Knuckles)?
+		cmpi.b	#2,(v_character).w	; is the multiple character flag set to 2 (Knuckles)?
 		beq.s	.knucklestitle		; if yes, load his titlescreen
 
 	.sonictitle:
@@ -2148,7 +2148,7 @@ Tit_LoadText:
 		locVRAM	ArtTile_Level*tile_size
 		lea	(Nem_GHZ_1st).l,a0 ; load GHZ patterns
 		bsr.w	NemDec
-		cmpi.b	#3,(v_character).w	;picked Knuckles?
+		cmpi.b	#2,(v_character).w	;picked Knuckles?
 		beq.s	.isknuckles		;if yes, branch
 		moveq	#palid_Title,d0	; load title screen palette
 		bra.s	.afterpalette
@@ -2753,6 +2753,11 @@ LevSel_ChgLine:
 .LineLoop:	moveq	#0,d0			; clear d0
 		move.b	(a1)+,d0		; get current character
 		bpl.s	.CharOk			; is it a valid ASCII character? if yes, branch
+		cmpi.b	#$FE,d0			; is special $FE ;draw partner number
+		bne.s	.CharNotOk
+		move.b	(v_havepartner).w,d0	;draw partner number
+		bra.s	.CharOk
+.CharNotOk
 		move.w	#0,(a6)			; draw a blank character
 		dbf	d2,.LineLoop		; loop until all characters are drawn
 		rts
@@ -2864,7 +2869,8 @@ OptionText:
 		dc.b "MILES TAILS PROWER      "	;3
 		dc.b "KNUCKLES                "	;4
 		dc.b "                        "	;5
-		dc.b "PARTNER TAILS    ON-OFF "	;6
+		dc.b "PARTNER SELECT         ";6
+		dc.b $FE				;special print
 		dc.b "DROPDASH OFF            "	;7
 		dc.b "TAILS FLIGHT OFF        "	;8
 		dc.b "SPINDASH OFF            "	;9
@@ -2957,7 +2963,7 @@ LifeIcon:
 		bsr.w	NewPLC		;
 		bra.s	.LifeIcon_WaitLoop		; branch to rest of code
 	.knucklesplc:
-		cmpi.b	#3,(v_character).w	; is the multiple character flag set to 1 (Knuckles)?
+		cmpi.b	#2,(v_character).w	; is the multiple character flag set to 2 (Knuckles)?
 		bne.s	.sonicplc		; if not, load Sonic's life icon
 		moveq	#plcid_MainKnuckles,d0	;
 		bsr.w	NewPLC		;
@@ -3150,13 +3156,15 @@ InitPlayers:
 		bsr.s	.loadpartner
 		rts
 	.loadpartner:
-		cmpi.b	#1,(v_havepartner).w	; is the partner flag on
-		bne.s	.dontloadpartner		; if not, don't load partner
-		move.b	#id_TailsPlayer,(v_player2).w ; load Tails object
-		cmpi.b	#id_TailsPlayer,(v_player+obID).w	;is player 1 tails?
-		bne.s	.dontloadsonic				;if yes, don't load sonic
-		move.b	#id_SonicPlayer,(v_player2).w ; load Sonic object
-	.dontloadsonic:
+		tst.b	(v_havepartner).w	; is the partner flag on
+		beq.s	.dontloadpartner		; if not, don't load partner
+		move.b	(v_havepartner).w,(v_player2).w ; load Tails object
+		move.b	(v_player2+obID).w,d0		; move partner ID into d0
+		sub.b	(v_player+obID).w,d0		;are both players Tails?	
+		bne.s	.dontdeletepartner			;if not, load partner
+		clr.b	(v_player2).w 				;otherwise they're duplicates, delete partner
+		rts						;and return
+	.dontdeletepartner:
 		move.w	(v_player+obX).w,(v_player2+obX).w ;load Tails at Sonic's x and y coordinates
 		move.w	(v_player+obY).w,(v_player2+obY).w
 		subi.w	#$20,(v_player2+obX).w		;then move him to the left
@@ -3620,7 +3628,7 @@ loc_47D4:
 		bsr.w	PalLoad	; load results screen palette
 		cmpi.b	#1,(v_character).w	; is the multiple character flag set to 1 (Tails)?
 		beq.s	.tailsresults		; if yes, load Tails' results
-		cmpi.b	#3,(v_character).w	; is the multiple character flag set to 3 (Knuckles)?
+		cmpi.b	#2,(v_character).w	; is the multiple character flag set to 3 (Knuckles)?
 		beq.s	.knucklesresults		; if yes, load Knuckles' results
 		;otherwise load Sonic's
 
@@ -4045,7 +4053,7 @@ GM_Continue:
 		locVRAM	ArtTile_Continue_Sonic*tile_size
 		cmpi.b	#1,(v_character).w	; is the multiple character flag set to 1 (Tails)?
 		beq.s	.tailspat		; if yes, load Tails
-		cmpi.b	#3,(v_character).w	; is the multiple character flag set to 3 (Knuckles)?
+		cmpi.b	#2,(v_character).w	; is the multiple character flag set to 3 (Knuckles)?
 		beq.s	.knuxpat		; if yes, load knuckles
 
 	.sonicpat:
@@ -4066,7 +4074,7 @@ GM_Continue:
 		locVRAM	ArtTile_Mini_Sonic*tile_size
 		cmpi.b	#1,(v_character).w	; is the multiple character flag set to 1 (Tails)?
 		beq.s	.tailspatmini		; if yes, load Tails' patterns
-		cmpi.b	#3,(v_character).w	; is the multiple character flag set to 3 (Knuckles)?
+		cmpi.b	#2,(v_character).w	; is the multiple character flag set to 3 (Knuckles)?
 		beq.s	.knucklespatmini		; if yes, load Knuckles' patterns
 		;otherwise load Sonic's
 
@@ -4185,7 +4193,7 @@ GM_Ending:
 End_LoadData:
 		cmpi.b	#1,(v_character).w	; is the multiple character flag set to 1 (Tails)?
 		beq.s	.tailsending		; if not, check for knuckles
-		cmpi.b	#3,(v_character).w	; is the multiple character flag set to 3 (Knuckles)?
+		cmpi.b	#2,(v_character).w	; is the multiple character flag set to 3 (Knuckles)?
 		beq.s	.knucklesending		; if not, load Sonic's ending
 
 	.sonicending:

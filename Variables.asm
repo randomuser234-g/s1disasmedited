@@ -235,12 +235,13 @@ v_opl_screen:		ds.w	1		; ObjPosLoad - screen variable
 v_opl_data:		ds.b	$10		; ObjPosLoad - data buffer
 v_ssangle:		ds.w	1		; Special Stage angle
 v_ssrotate:		ds.w	1		; Special Stage rotation speed
+v_knuxframenum:		ds.b	1		; frame to display for Knuckles
 			ds.b	1		; double jump flag for tails f_doublejumpp2 (unused now)
 v_doublejumpprop:	ds.b	1		; property for knux glide
 v_glidecolflags:	ds.b	1		;gliding collision stuff
 v_super:		ds.b	1		;super sonic state on/off
 v_superframecount	ds.b	1
-			ds.b	$7		; unused
+			ds.b	$6		; unused
 v_btnpushtime1:		ds.w	1		; button push duration - in level
 v_btnpushtime2:		ds.w	1		; button push duration - in demo
 v_palchgspeed:		ds.w	1		; palette fade/transition speed (0 is fastest)
