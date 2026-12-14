@@ -2209,7 +2209,7 @@ Sonic_SwitchToPartner:
 		tst.b	(v_partnerswap).w		;is partner swappable?
 		beq.w	.noswitch			;if not, don't switch
 		tst.w	(v_debuguse).w	; is debug mode being used?
-		bne.s	.noswitch	; if yes, don't switch
+		bne.w	.noswitch	; if yes, don't switch
 
 		tst.b	(v_player2+obID).w			;does a p2 exist?
 		beq.w	.noswitch				;if not, don't switch
