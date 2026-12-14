@@ -4361,7 +4361,7 @@ End_MoveSonic:
 ;added p2 tails specific ending code
 .end_MoveTails:
 		tst.b	(v_player2+obID).w	;does any p2 exist?
-		beq.s	.chktailsrun		;if not, skip relevant code
+		beq.s	.skipp2tails		;if not, skip relevant code
 		cmpi.b	#id_KnucklesPlayer,(v_player2+obID).w	;does a valid p2 exist?
 		bgt.s	.skipp2tails		;if not, skip relevant code
 .chktailsrun:
