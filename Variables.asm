@@ -470,7 +470,8 @@ v_title_dcount:		ds.w	1		; number of times the d-pad is pressed on title screen
 v_title_ccount:		ds.w	1		; number of times C is pressed on title screen
 v_spindashtoggle	ds.b	1		; turn off spindash individually
 v_flighttoggle		ds.b	1		; turn off tails flight
-v_peelouttoggle:	ds.w	1		; used to decide whether peelout is available (replaces v_unused2)
+v_partnerswap:		ds.b	1		; used to decide whether swapping partners mid game is possible
+v_peelouttoggle:	ds.b	1		; used to decide whether peelout is available (replaces v_unused2)
 v_unused3:		ds.b	1		; unused
 v_unused4:		ds.b	1		; unused
 v_unused5:		ds.b	1		; unused

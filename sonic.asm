@@ -2754,8 +2754,15 @@ LevSel_ChgLine:
 		move.b	(a1)+,d0		; get current character
 		bpl.s	.CharOk			; is it a valid ASCII character? if yes, branch
 		cmpi.b	#$FE,d0			; is special $FE ;draw partner number
-		bne.s	.CharNotOk
+		beq.s	.CharDrawPartnerNum
+		cmpi.b	#$FD,d0			; is special $FE ;draw partner swap
+		beq.s	.CharDrawPartnerSwap	; if yes, branch
+		bra.s	.CharNotOk		; otherwise not ok
+.CharDrawPartnerNum:
 		move.b	(v_havepartner).w,d0	;draw partner number
+		bra.s	.CharOk
+.CharDrawPartnerSwap:
+		move.b	(v_partnerswap).w,d0	;draw partner number
 		bra.s	.CharOk
 .CharNotOk
 		move.w	#0,(a6)			; draw a blank character
@@ -2917,7 +2924,8 @@ PageI:
 		dc.b "CREDITS                 "
 		dc.b "                        "
 		dc.b "REIGON SWAP             "
-		dc.b "                        "
+		dc.b "PARTNER SWAP C BTN     "
+		dc.b $FD
 		dc.b "                        "
 		dc.b "                        "
 		dc.b "                        "
