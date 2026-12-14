@@ -80,12 +80,12 @@ Knuckles_Control:	; Routine 2
 .ignorecontrols:
 		btst	#0,(f_playerctrl).w ; are controls locked?
 		beq.s	.controlsnotlocked	;if not, branch
-		move.b	#0,(f_doublejump).w
+		clr.b	double_jump_flag(a0)
 		bra.s	.ignoremodes
 .p2checkiflocked:
 		btst	#0,(f_playerctrl2).w ; are controls locked?
 		beq.s	.controlsnotlocked	;if not, branch
-		move.b	#0,(f_doublejump).w	;remove doublejump
+		clr.b	double_jump_flag(a0)	;remove doublejump
 		bra.s	.ignoremodes		;then ignore modes
 .controlsnotlocked:
 		moveq	#0,d0
@@ -341,8 +341,8 @@ Knuckles_MdNormal:
 
 ; obj03_MdJump:
 Knuckles_MdJump:
-	tst.b	(f_doublejump).w	;doublejump flag is active?
-	bne.w	Obj01_MdAir_Gliding	;if yes, run gliding code
+		tst.b	double_jump_flag(a0)	;doublejump flag is active?
+		bne.w	Obj01_MdAir_Gliding	;if yes, run gliding code
 
 		bsr.w	Knuckles_JumpHeight
 		bsr.w	Knuckles_JumpDirection
@@ -392,7 +392,7 @@ Knuckles_MdJump2:
 ; ||||||||||||||| S U B R O U T I N E |||||||||||||||||||||||||||||||||||||||
 
 Knuckles_Move:
-		move.b	#0,(f_doublejump).w ;clear thing for go on wall
+		clr.b	double_jump_flag(a0) ;clear thing for go on wall
 		move.w	(v_sonspeedmax).w,d6
 		move.w	(v_sonspeedacc).w,d5
 		move.w	(v_sonspeeddec).w,d4
@@ -1544,7 +1544,7 @@ Knuckles_ResetOnFloor:
 		bclr	#1,obStatus(a0)	; clear in-air flag.
 		bclr	#4,obStatus(a0)	; clear roll-jump flag.
 		move.b	#0,jumping(a0)	; clear jump flag.
-		clr.b	(f_doublejump).w
+		clr.b	double_jump_flag(a0)
 		cmpa.w	#v_player,a0	;is Knuckles player 1?
 		bne.s	.notplayer1	;if not, do not reset the score chain
 		move.w	#0,(v_itembonus).w	; clear enemy score chain.

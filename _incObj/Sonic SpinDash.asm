@@ -15,7 +15,7 @@ Sonic_SpinDash:
 		jsr	(QueueSound2).l
 		addq.l	#4,sp
 		move.b	#1,spindash_flag(a0)
-		move.w	#0,(v_spindashcount).w
+		move.w	#0,spindash_counter(a0)
 		bclr	#5,obStatus(a0)	; clear pushing flag.
 		move.b	#$E,obHeight(a0)
 		move.b	#7,obWidth(a0)
@@ -34,7 +34,7 @@ SpinDash_DoNothing:
 		move.b	#9,obWidth(a0)
 		subq.w	#5,obY(a0)	; subtract the difference between Sonic's rolling and standing heights
 		clr.b	spindash_flag(a0)	; clear Spin Dash flag 
-		clr.w	(v_spindashcount).w	; clear Spin Dash counter
+		clr.w	spindash_counter(a0)	; clear Spin Dash counter
 		clr.w	obInertia(a0)		; kill whatever little speed we've built up
 		rts
 
@@ -56,11 +56,11 @@ Sonic_UpdateSpinDash:
 		bne.w	Sonic_ChargingSpinDash
 
 		; unleash the charged spindash and start rolling quickly:
-		cmpi.w	#45,(v_spindashcount).w
+		cmpi.w	#45,spindash_counter(a0)
 		bne.s	SpinDash_DoNothing	; if not, branch
 		move.b	#id_Roll,obAnim(a0)
 		clr.b	spindash_flag(a0)	; clear Spin Dash flag 
-		clr.w	(v_spindashcount).w	; clear Spin Dash counter
+		clr.w	spindash_counter(a0)	; clear Spin Dash counter
 		bset	#2,obStatus(a0)
 		move.w	#sfx_PeelRelease,d0	; spindash zoom sound
 		jmp	(QueueSound2).l 
@@ -71,10 +71,10 @@ Sonic_ChargingSpinDash:			; If still charging the dash...
 		jsr	.buildspeed
 		btst	#bitDn,(v_jpadhold2).w ; is up being pressed?
 		beq.w	Sonic_SpinDash_ResetScr
-		addi.w	#1,(v_spindashcount).w
-		cmpi.w	#45,(v_spindashcount).w
+		addi.w	#1,spindash_counter(a0)
+		cmpi.w	#45,spindash_counter(a0)
 		blo.s	Sonic_SpinDash_ResetScr
-		move.w	#45,(v_spindashcount).w
+		move.w	#45,spindash_counter(a0)
 		addq.l	#4,sp
 		rts
 		

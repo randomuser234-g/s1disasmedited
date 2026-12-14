@@ -194,7 +194,7 @@ React_Enemy:
 		;s3 final tails code
 		cmpi.b	#id_TailsPlayer,obID(a0)			; Is player Tails?
 		bne.w	React_ChkHurt				; If not, branch
-		tst.b	(f_doublejumpp2).w			; Is Tails flying ("gravity-affected")?
+		tst.b	double_jump_flag(a0)			; Is Tails flying ("gravity-affected")?
 		beq.w	React_ChkHurt				; If not, branch
 		btst	#6,obStatus(a0)		; Is Tails underwater?
 		bne.w	React_ChkHurt				; If not, branch
@@ -214,7 +214,7 @@ React_Enemy:
 		cmpi.b	#id_Glide,obAnim(a0)	;is Knuckles gliding?
 		bne.s	.notgliding	;if not, don't cancel glide
 
-		move.b	#2,(f_doublejump).w ;clear thing for go on wall
+		move.b	#2,double_jump_flag(a0) ;clear thing for go on wall
 		move.b	#id_FallFromGlide,obAnim(a0)	;falling anim
 		move.b	#$13,obHeight(a0)	;standing heights and width
 		move.b	#9,obWidth(a0)
@@ -338,15 +338,7 @@ HurtSonic:
 
 .isleft:
 		clr.b	spindash_flag(a0)	; clear Spin Dash flag 
-		cmpa.w	#v_player,a0		;main character?
-		bne.s	.player2hurt		;if not, branch
-		cmpi.b	#id_TailsPlayer,obID(a0) ; is this Tails object
-		beq.s	.player2hurt
-		clr.w	(v_spindashcount).w	; clear Spin Dash counter 
-		bra.s	.afterremovespindash
-.player2hurt:
-		clr.w	(v_spindashcountp2).w	; clear Spin Dash counter 
-.afterremovespindash:
+		clr.w	spindash_counter(a0)	; clear Spin Dash counter 
 		move.w	#0,obInertia(a0)
 		move.b	#id_Hurt,obAnim(a0)
 		move.w	#120,flashtime(a0)	; set temp invincible time to 2 seconds
@@ -397,7 +389,7 @@ KillSonic:
 		beq.w	.settimer	; if not,skip this bit
 		clr.w	(v_generictimer).w	;remove the demo timer
 .settimer:
-		clr.b	(f_doublejump).w	;remove knux doublejump flag
+		clr.b	double_jump_flag(a0)	;remove knux doublejump flag
 		move.b	#0,(v_invinc).w	; remove invincibility
 		move.b	#0,(v_shoes).w	; clear speed shoes
 		tst.b	(v_super).w	; is Sonic already Super?

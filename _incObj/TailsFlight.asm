@@ -32,10 +32,10 @@ Tails_Flight:
 
 ;Offset_0x00E382:
 .dontclearroll:
-		move.b	#1,(f_doublejumpp2).w
+		move.b	#1,double_jump_flag(a0)
 		andi.b	#btnB|btnC,d0
 		beq.s	.20anim
-		move.b	#2,(f_doublejumpp2).w
+		move.b	#2,double_jump_flag(a0)
 
 ;Offset_0x00E394:
 .20anim:
@@ -68,12 +68,12 @@ Tails_StartFlying:	;is tails in these flying/swimming animations?
 		beq.s	.flying		;if yes, fly
 	.noflying:
 		;if not in the animations, do not fly
-		move.b	#0,(f_doublejumpp2).w
+		move.b	#0,double_jump_flag(a0)
 		clr.b	(f_tailscarrysonic).w
 		rts
 	.flying:
 		bsr.w	Tails_SetFlyingAnimation
-		cmpi.b	#1,(f_doublejumpp2).w
+		cmpi.b	#1,double_jump_flag(a0)
 		bne.s	FlyP1
 		cmpi.w	#0,(v_flytimer).w		;out of time?
 		beq.s	Tails_Speed2			;skip controls if tired

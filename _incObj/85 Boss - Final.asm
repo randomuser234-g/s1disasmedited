@@ -206,7 +206,7 @@ loc_19F50:
 		beq.s	.validhitwhilegliding	;if yes, hit
 		rts				;otherwise don't hit	;originally branch to loc_19F48
 	.validhitwhilegliding:
-		move.b	#2,(f_doublejump).w ;clear thing for go on wall
+		move.b	#2,double_jump_flag(a0) ;clear thing for go on wall
 		move.b	#id_FallFromGlide,obAnim(a1)	;falling anim
 		move.b	#$13,obHeight(a1)	;standing heights and width
 		move.b	#9,obWidth(a1)

@@ -12,7 +12,7 @@ return_3156B8:
 
 
 Knuckles_GlideControl:
-	move.b	(f_doublejump).w,d0
+	move.b	double_jump_flag(a0),d0
 	beq.s	return_3156B8
 	cmpi.b	#2,d0
 	beq.w	Knuckles_FallingFromGlide
@@ -48,7 +48,7 @@ Knuckles_NormalGlide:
 
 	; The player has let go of the jump button, so exit the gliding state
 	; and enter the falling state.
-	move.b	#2,(f_doublejump).w
+	move.b	#2,double_jump_flag(a0)
 	move.b	#id_FallFromGlide,obAnim(a0)
 	bclr	#0,obStatus(a0)
 	tst.w	obVelX(a0)
@@ -87,7 +87,7 @@ Knuckles_BeginSlide:
 ; ---------------------------------------------------------------------------
 
 loc_315780:
-	move.b	#3,(f_doublejump).w
+	move.b	#3,double_jump_flag(a0)
 	move.b	#$CC,obFrame(a0)
 	move.b	#$7F,obTimeFrame(a0)
 	move.b	#0,obAniFrame(a0)
@@ -159,7 +159,7 @@ Knuckles_BeginClimb:
 	move.w	#0,obInertia(a0)
 	move.w	#0,obVelX(a0)
 	move.w	#0,obVelY(a0)
-	move.b	#4,(f_doublejump).w
+	move.b	#4,double_jump_flag(a0)
 	move.b	#$B7,obFrame(a0)
 	move.b	#$7F,obTimeFrame(a0)
 	move.b	#0,obAniFrame(a0)
@@ -206,7 +206,7 @@ Knuckles_BeginClimb:
 ; ---------------------------------------------------------------------------
 ; loc_31587A:
 .fail:
-	move.b	#2,(f_doublejump).w
+	move.b	#2,double_jump_flag(a0)
 	move.b	#id_FallFromGlide,obAnim(a0)
 	move.b	#19,obHeight(a0)
 	move.b	#9,obWidth(a0)
@@ -337,7 +337,7 @@ Knuckles_Sliding:
 ; ---------------------------------------------------------------------------
 ; loc_315988:
 .fall:
-	move.b	#2,(f_doublejump).w
+	move.b	#2,double_jump_flag(a0)
 	move.b	#id_FallFromGlide,obAnim(a0)
 
 	move.b	#19,obHeight(a0)
@@ -596,14 +596,14 @@ Knuckles_Climbing_Wall:
 
 	move.b	#id_Roll,obAnim(a0)
 	bset	#2,obStatus(a0)
-	move.b	#0,(f_doublejump).w
+	move.b	#0,double_jump_flag(a0)
 ; return_315B94:
 .hasNotJumped:
 	rts
 ; ---------------------------------------------------------------------------
 
 Knuckles_ClimbUp:
-	move.b	#5,(f_doublejump).w		  ; Climb up to	the floor above	you
+	move.b	#5,double_jump_flag(a0)		  ; Climb up to	the floor above	you
 
 	cmpi.b	#$BD,obFrame(a0)
 	beq.s	+
@@ -615,7 +615,7 @@ Knuckles_ClimbUp:
 ; ---------------------------------------------------------------------------
 ; loc_315BAE:
 Knuckles_LetGoOfWall:
-	move.b	#2,(f_doublejump).w
+	move.b	#2,double_jump_flag(a0)
 
 	move.w	#(id_FallFromGlide<<8)|id_FallFromGlide,obAnim(a0)
 	move.b	#$CB,obFrame(a0)
@@ -752,7 +752,7 @@ Knuckles_DoGlidingAnimation:
 
 
 Knuckles_GlideSpeedControl:
-	cmpi.b	#1,(f_doublejump).w
+	cmpi.b	#1,double_jump_flag(a0)
 	bne.w	.doNotKillspeed
 
 	move.w	obInertia(a0),d0
@@ -939,7 +939,7 @@ Knuckles_BeginGlide:
 	bne.w	return_3165D2	;if yes, branch (work with calling tails to fly)
 	tst.b	(f_tailscarrysonic).w		;Is Knuckles holding onto Tails
 	bne.w	return_3165D2				;if yes, don't glide
-	tst.b	(f_doublejump).w
+	tst.b	double_jump_flag(a0)
 	bne.w	return_3165D2
 	move.b	(v_jpadpress2).w,d0
 	andi.b	#btnB|btnC|btnA,d0
@@ -949,7 +949,7 @@ Knuckles_BeginGlide:
 	move.b	#10,obHeight(a0)
 	move.b	#10,obWidth(a0)
 	bclr	#4,obStatus(a0)
-	move.b	#1,(f_doublejump).w
+	move.b	#1,double_jump_flag(a0)
 	addi.w	#$200,obVelY(a0)
 	bpl.s	loc_31659E
 	move.w	#0,obVelY(a0)

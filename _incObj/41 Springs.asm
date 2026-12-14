@@ -92,18 +92,12 @@ Spring_UpTails:
 ; ===========================================================================
 
 Spring_BounceUp:
-		cmpi.b	#id_TailsPlayer,obID(a1)	;is tails?
-		bne.s	.sonicdoublejump		;if not, clear sonic's doublejump
-		clr.b	(f_doublejumpp2).w		;otherwise clear tails'
-		bra.s	.afterdoublejumpclr
-.sonicdoublejump:
-		clr.b	(f_doublejump).w
-.afterdoublejumpclr:
-		clr.b	(f_tailscarrysonic).w
 		addq.b	#2,obRoutine(a0)
 		addq.w	#8,obY(a1)
 		move.w	spring_pow(a0),obVelY(a1) ; move Sonic upwards
 		bset	#1,obStatus(a1)
+		clr.b	double_jump_flag(a1)
+		clr.b	(f_tailscarrysonic).w
 		clr.b	spindash_flag(a1)
 		bclr	#3,obStatus(a1)
 		move.b	#id_Spring,obAnim(a1) ; use "bouncing" animation

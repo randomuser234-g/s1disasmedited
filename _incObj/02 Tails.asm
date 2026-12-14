@@ -95,17 +95,17 @@ Tails_Control:	; Routine 2
 		bne.w	.p2checkiflocked	;if not, check p2 flag
 		btst	#0,(f_playerctrl).w ; are controls locked?
 		beq.s	.checkifflying	;if not, branch
-		move.b	#0,(f_doublejumpp2).w
+		move.b	#0,double_jump_flag(a0)
 		move.b	#0,(f_tailscarrysonic).w	;stop thinking tails is carrying sonic
 		bra.s	.ignoremodes
 .p2checkiflocked:
 		btst	#0,(f_playerctrl2).w ; are controls locked?
 		beq.s	.checkifflying	; if yes, branch
-		move.b	#0,(f_doublejumpp2).w
+		move.b	#0,double_jump_flag(a0)
 		move.b	#0,(f_tailscarrysonic).w	;stop thinking tails is carrying sonic
 		bra.s	.ignoremodes
 .checkifflying:
-                tst.b   (f_doublejumpp2).w                    ; is tails flying?
+                tst.b   double_jump_flag(a0)                    ; is tails flying?
                 bne.s   .flying				;if yes, branch
 		move.b	#0,(f_tailscarrysonic).w	;otherwise, stop thinking tails is carrying sonic
 .flying:
@@ -239,15 +239,6 @@ Tails_Display:
 ; ---------------------------------------------------------------------------
 
 ; ||||||||||||||| S U B R O U T I N E |||||||||||||||||||||||||||||||||||||||
-TailsCPU_DecideSpinDashValue:
-	cmpi.b	#id_TailsPlayer,obID(a0)	;is Tails the CPU
-	beq.s	.tailsspindash			;if yes, clear p2 variable
-	move.w	#0,(v_spindashcount).w	;otherwise, sonic is p2, clear sonic's spindash
-	rts
-.tailsspindash:
-	move.w	#0,(v_spindashcountp2).w
-	rts
-
 ; loc_10F96: Tails_Control2:
 TailsCPU_Control: ; a0=Tails
 	move.b	(v_jpadhold1p2).w,d0	; did the real player 2 hit something?
@@ -311,8 +302,8 @@ TailsCPU_Respawn:
 	subi.w	#$C0,d0
 	move.w	d0,obY(a0)
 	ori.w	#(1<<15),obGfx(a0)
-	move.b	#0,spindash_flag(a0)
-	bsr.w	TailsCPU_DecideSpinDashValue	;check what spindashcount to remove
+	clr.b	spindash_flag(a0)
+	clr.b	spindash_counter(a0)
 
 return_1BB88:
 	rts
@@ -448,8 +439,8 @@ TailsCPU_Normal:
 	blo.s	TailsCPU_Normal_SonicOK		; if not, branch
 	; Sonic's dead; fly down to his corpse
 	move.w	#4,(v_tailscpuroutine).w	; => TailsCPU_Flying
-	move.b	#0,spindash_flag(a0)
-	bsr.w	TailsCPU_DecideSpinDashValue	;check what spindashcount to remove
+	clr.b	spindash_flag(a0)
+	clr.b	spindash_counter(a0)
 	move.b	#$81,(f_playerctrl2).w ; lock controls and disable object interaction
 	move.b	#1<<1,obStatus(a0)
 	jsr	Tails_FlyAnimNoTimer		;flying animation
@@ -838,7 +829,7 @@ Tails_Water:
 ; Obj02_MdNormal:
 Tails_MdNormal:
 		bsr.w	Sonic_SwitchToPartner
-                move.b  #$00, (f_doublejumpp2).w              ; clear jump flag
+                clr.b	double_jump_flag(a0)              ; clear jump flag
 		bsr.w	TailsSetHeight
 		bsr.w	Tails_SpinDash
 		;bsr.w	Sonic_Peelout
@@ -855,7 +846,7 @@ Tails_MdNormal:
 
 ; Obj02_MdJump:
 Tails_MdJump:	;flying thing here
-                tst.b   (f_doublejumpp2).w                    ; is tails flying?
+                tst.b   double_jump_flag(a0)                    ; is tails flying?
                 bne.s   .flying				;if yes, do this
 		bsr.w	Tails_JumpHeight
 		bsr.w	Tails_JumpDirection
@@ -2048,7 +2039,7 @@ Tails_ResetOnFloor:
 		bclr	#5,obStatus(a0)	; clear push flag.
 		bclr	#1,obStatus(a0)	; clear in-air flag.
 		bclr	#4,obStatus(a0)	; clear roll-jump flag.
-                move.b  #$00, (f_doublejumpp2).w              ; clear jump flag
+                clr.b	double_jump_flag(a0)              ; clear jump flag
 		clr.b	(f_tailscarrysonic).w                   ; clear tails carrying sonic
 		move.w	#60*8,(v_flytimer).w	;refill flight timer, 8 seconds
 		btst	#2,obStatus(a0)	; check if Sonic is in a ball state.

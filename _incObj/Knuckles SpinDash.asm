@@ -21,7 +21,7 @@ Knuckles_SpinDash:
 		jsr	(QueueSound2).l
 		addq.l	#4,sp
 		move.b	#1,spindash_flag(a0)
-		move.w	#0,(v_spindashcount).w
+		move.w	#0,spindash_counter(a0)
 		jsr	Knuckles_LevelBound
 		jsr	Sonic_AnglePos
 Knuckles_SpinDashDoNothing:
@@ -49,7 +49,7 @@ Knuckles_UpdateSpindash:
 		addq.w	#5,obY(a0)	; add the difference between Sonic's rolling and standing heights
 		bclr	#0,spindash_flag(a0)		; clear Spin Dash flag
 		moveq	#0,d0
-		move.b	(v_spindashcount).w,d0
+		move.b	spindash_counter(a0),d0
 		add.w	d0,d0
 		move.w	KnucklesSpindashSpeeds(pc,d0.w),obInertia(a0)
 	tst.b	v_super			; Do we have super sonic?
@@ -73,7 +73,7 @@ Knuckles_UpdateSpindash:
 		bset	#2,obStatus(a0)
 		move.w	#sfx_Teleport,d0	; spindash zoom sound
 		jsr	(QueueSound2).l 
-		move.w	#0,(v_spindashcount).w
+		move.w	#0,spindash_counter(a0)
 		bra.s	Knuckles_Spindash_ResetScr
 ; ===========================================================================
 KnucklesSpindashSpeeds:
@@ -89,13 +89,13 @@ KnucklesSpindashSpeeds:
 ; ===========================================================================
 
 Knuckles_ChargingSpindash:			; If still charging the dash...
-		tst.w	(v_spindashcount).w
+		tst.w	spindash_counter(a0)
 		beq.s	+
-		move.w	(v_spindashcount).w,d0
+		move.w	spindash_counter(a0),d0
 		lsr.w	#5,d0
-		sub.w	d0,(v_spindashcount).w
+		sub.w	d0,spindash_counter(a0)
 		bcc.s	+
-		move.w	#0,(v_spindashcount).w
+		move.w	#0,spindash_counter(a0)
 +
 		move.b	(v_jpadpress2).w,d0
 		andi.b	#btnB|btnC|btnA,d0
@@ -104,10 +104,10 @@ Knuckles_ChargingSpindash:			; If still charging the dash...
 		move.w	#sfx_SpinDash,d0
 		jsr	(QueueSound2).l
 		beq.w	Knuckles_Spindash_ResetScr
-		addi.w	#$200,(v_spindashcount).w
-		cmpi.w	#$800,(v_spindashcount).w
+		addi.w	#$200,spindash_counter(a0)
+		cmpi.w	#$800,spindash_counter(a0)
 		blo.s	Knuckles_Spindash_ResetScr
-		move.w	#$800,(v_spindashcount).w
+		move.w	#$800,spindash_counter(a0)
 
 Knuckles_Spindash_ResetScr:
 		addq.l	#4,sp

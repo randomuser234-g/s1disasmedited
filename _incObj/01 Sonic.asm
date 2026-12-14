@@ -84,12 +84,12 @@ Sonic_Control:	; Routine 2
 .ignorecontrols:
 		btst	#0,(f_playerctrl).w ; are controls locked?
 		beq.s	.controlsnotlocked	;if not, branch
-		move.b	#0,(f_doublejump).w	;remove doublejump
+		move.b	#0,double_jump_flag(a0)	;remove doublejump
 		bra.s	.ignoremodes		;then ignore modes
 .p2checkiflocked:
 		btst	#0,(f_playerctrl2).w ; are controls locked?
 		beq.s	.controlsnotlocked	;if not, branch
-		move.b	#0,(f_doublejump).w	;remove doublejump
+		move.b	#0,double_jump_flag(a0)	;remove doublejump
 		bra.s	.ignoremodes		;then ignore modes
 .controlsnotlocked:
 		moveq	#0,d0
@@ -1551,7 +1551,7 @@ Sonic_ResetOnFloor:
 		bclr	#2,obStatus(a0)	; clear ball flag.
 		move.b	#$13,obHeight(a0)	; set Sonic's hitbox to standing.
 		move.b	#9,obWidth(a0)
-		cmpi.b	#1,(f_doublejump).w ;is doublejump flag set?
+		cmpi.b	#1,double_jump_flag(a0) ;is doublejump flag set?
 		beq.s	.dropdash	;if yes, do a dropdash
 		move.b	#id_Walk,obAnim(a0) ; use running/walking animation
 		subq.w	#5,obY(a0)	; raise Sonic up 5 pixels so he's not inside the ground.
@@ -1561,10 +1561,10 @@ Sonic_ResetOnFloor:
 .dropdash:
 		move.b	#id_Roll,obAnim(a0)
 		move.b	#3,spindash_flag(a0)
-		clr.w	(v_spindashcount).w
+		clr.w	spindash_counter(a0)
 .notball:
 		move.b	#0,jumping(a0)	; clear jump flag.
-		clr.b	(f_doublejump).w
+		clr.b	double_jump_flag(a0)
 		cmpa.w	#v_player,a0	;is Sonic player 1?
 		bne.s	.notplayer1	;if not, do not reset the score chain
 		move.w	#0,(v_itembonus).w	; clear enemy score chain.
@@ -2165,8 +2165,13 @@ Sonic_SwitchToPartner:
 		;tst.b	(v_havepartner).w		;is partner toggled?
 		;beq.w	.noswitch			;if not, don't switch
 
+		tst.b	(v_player2+obID).w			;does a p2 exist?
+		beq.w	.noswitch				;if not, don't fly sonic
+		cmpi.b	#id_KnucklesPlayer,(v_player2+obID).w	;is a valid player? (Sonic,Tails,Knux)
+		bgt.w	.noswitch				;if not, don't fly sonic
+
 		tst.b	(f_playerctrl).w		;is Sonic frozen?
-		bne.s	.noswitch			;if yes, don't switch
+		bne.w	.noswitch			;if yes, don't switch
 		tst.b	(f_playerctrl2).w		;is Tails frozen?
 		bne.s	.noswitch			;if yes, don't switch
 		tst.b	(f_lockctrl).w		;is Sonic unable to control?

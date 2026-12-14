@@ -2,7 +2,7 @@ Tails_CarrySonic:
 	tst.b	(v_player+spindash_flag).w	;already started peelout?
 	bne.w	.stopcarrysonic	;if yes, don't carry sonic
 
-	tst.b	(f_doublejump).w	;already started glide/climbing?
+	tst.b	(v_player+double_jump_flag).w	;already started glide/climbing?
 	bne.w	.stopcarrysonic	;if yes, don't carry knuckles
 
 	tst.b	(f_wtunnelmode).w	;wind tunnel active?

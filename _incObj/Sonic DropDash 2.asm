@@ -17,14 +17,14 @@ Sonic_DropDash:
 		beq.w	rts_SonicDropDash						;if yes, don't dropdash
 		btst	#2,obStatus(a0)		; Sonic is rolling?
 		beq.w	rts_SonicDropDash		;if not, don't dropdash
-		cmpi.b	#1,(f_doublejump).w	;already started a dropdash?
+		cmpi.b	#1,double_jump_flag(a0)	;already started a dropdash?
 		beq.s	Sonic_ChkStopDropDash	;if yes, check to cancel dropdash
-		cmpi.b	#2,(f_doublejump).w	;already ended a dropdash?
+		cmpi.b	#2,double_jump_flag(a0)	;already ended a dropdash?
 		beq.w	rts_SonicDropDash	;if yes, don't dropdash
 		move.b	(v_jpadpress2).w,d0
 		andi.b	#btnABC,d0	; is A, B or C pressed?
 		beq.w	rts_SonicDropDash		;if not, check to cancel dropdash
-		move.b	#1,(f_doublejump).w		;set doublejump flag	(some of dropdash code is sonic's object under Sonic_ResetOnFloor and Sonic_SpinDash)
+		move.b	#1,double_jump_flag(a0)		;set doublejump flag	(some of dropdash code is sonic's object under Sonic_ResetOnFloor and Sonic_SpinDash)
 		move.b	#id_DropDash,obAnim(a0)	;set a dropdash animation
 		move.b	#id_Run,obPrevAni(a0) ; restart Sonic's animation
 		move.w	#sfx_PeelCharge,d0
@@ -34,7 +34,7 @@ Sonic_ChkStopDropDash:
 		move.b	(v_jpadhold2).w,d0
 		andi.b	#btnABC,d0	; is A, B or C held?
 		bne.w	rts_SonicDropDash		;if yes, don't cancel
-		move.b	#2,(f_doublejump).w	;stop a dropdash
+		move.b	#2,double_jump_flag(a0)	;stop a dropdash
 		move.b	#id_Roll,obAnim(a0)	;set a roll animation, unset dropdash
 		move.b	#id_Run,obPrevAni(a0) ; restart Sonic's animation
 		move.w	#sfx_PeelStop,d0
