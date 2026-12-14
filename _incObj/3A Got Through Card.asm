@@ -56,7 +56,7 @@ Got_Loop:
 		bra.s	Got_LoopActNum
 
 	.knuckles:
-		cmpi.b	#3,(v_character).w	; is the multiple character flag set to 3 (Knuckles)?
+		cmpi.b	#2,(v_character).w	; is the multiple character flag set to 2 (Knuckles)?
 		bne.s	Got_LoopActNum		; if not, do nothing which continues "SONIC HAS" to load
 		moveq	#$B,d0		; load "KNUCKLES HAS" text
 		

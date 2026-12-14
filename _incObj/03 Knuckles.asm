@@ -38,6 +38,10 @@ Knuckles_Main:	; Routine 0
 		move.b	#9,obWidth(a0)
 		move.l	#Map_Knuckles,obMap(a0)
 		move.w	#make_art_tile(ArtTile_Sonic,0,0),obGfx(a0)
+		cmpa.w	#v_player,a0			;is player 1?
+		beq.s	.knucklesgfxdecided			;if yes, branch
+		move.w	#make_art_tile(ArtTile_Tails,0,0),obGfx(a0)	;move knuckles into p2 spot
+.knucklesgfxdecided:
 		move.b	#2,obPriority(a0)
 		move.b	#$18,obActWid(a0)
 		move.b	#4,obRender(a0)
@@ -2080,13 +2084,16 @@ Knuckles_LoadGfx:
 		rts
 	.movefromanimtest:
 		move.b	obFrame(a0),d0			; get Knuckles's current frame
-		cmp.b	(v_sonframenum).w,d0		; has the frame changed?
+		cmp.b	(v_knuxframenum).w,d0		; has the frame changed?
 		beq.s	.end				; if not, nothing to do
-		move.b	d0,(v_sonframenum).w		; update cached frame number
+		move.b	d0,(v_knuxframenum).w		; update cached frame number
 	.Knucklesplc:
 		lea	(KnucklesDynPLC).l,a2		; load Knuckles DPLC table
 	.loadplc:
 		move.w	#ArtTile_Sonic*tile_size,d4	; starting VRAM tile
+		cmpa.w	#v_player,a0			;is player 1?
+		beq.s	.Knucklesart			;if yes, branch
+		move.w	#ArtTile_Tails*tile_size,d4	;move sonic into p2 spot
 	.Knucklesart:
 		move.l	#Art_Knuckles,d6			; base Knuckles art pointer
 	.loadart:

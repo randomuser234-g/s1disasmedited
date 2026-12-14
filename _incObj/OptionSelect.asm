@@ -15,21 +15,23 @@ OptionSelect:
 	.sonicandtails:
 		cmpi.w	#$6,d0		; have you selected item $6 (sonic and tails)?
 		bne.w	.dropdashdisable	; if not, go to disable flight
-		cmpi.b	#1,(v_havepartner).w	; already have this?
-		beq.s	.turnofftails		; if yes, turn off tails
-		move.b	#1,(v_havepartner).w	; set the partner flag to 1 (indicating Tails can follow)
-		move.b	#sfx_Lamppost,d0		; put value of Roll sound into d0
-		bsr.w	.optionplaysound
-		bra.s	.knuckles
+		addi.b	#1,(v_havepartner).w	; add 1 to the partner flag (1 sonic, 2 tails, 3 knux)
+		move.b	#sfx_Lamppost,d0		; put value of Lamppost sound into d0
+		cmpi.b	#3,(v_havepartner).w	; already have this?
+		ble.s	.sonicandtailsvalid		; if not, don't turn off tails
 	.turnofftails:
-		move.b	#0,(v_havepartner).w	; set the partner flag to 1 (indicating Tails can follow)
+		move.b	#0,(v_havepartner).w	; set the partner flag to 0 (indicating no-one can follow)
 		move.b	#sfx_Bumper,d0		; put value of Bumper sound into d0
+.sonicandtailsvalid:
 		bsr.w	.optionplaysound
+.refreshlevsel:
+		jsr	LevSelTextLoad		;refresh the text to say the partner
+		jmp	LevelSelect
 ;-----------------------------------------------------------------------------------------------------------
 	.knuckles:
 		cmpi.w	#$4,d0		; have you selected item $4 (knuckles)?
 		bne.w	.sonicandtails	; if not, go to disable flight
-		move.b	#3,(v_character).w	; set the multiple character flag to 3 (indicating Knuckles)
+		move.b	#2,(v_character).w	; set the multiple character flag to 2 (indicating Knuckles)
 		move.b	#sfx_HitBoss,d0		; put value of HitBoss sound into d0
 		bsr.w	.optionplaysound
 ;-----------------------------------------------------------------------------------------------------------

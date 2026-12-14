@@ -67,7 +67,7 @@ SSR_Loop:
 		bra.s	.loadgot		; branch to rest of code	
 
 	.knucklesgot:
-		cmpi.b	#3,(v_character).w	; is the multiple character flag set to 3 (Knuckles)?
+		cmpi.b	#2,(v_character).w	; is the multiple character flag set to 2 (Knuckles)?
 		bne.s	.sonicgot		; if not, load Sonic's text
 		moveq	#$B,d0		; load "Knuckles got them all" text
 		bra.s	.loadgot		; branch to rest of code

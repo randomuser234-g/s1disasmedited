@@ -52,7 +52,8 @@ Tails_Main:	; Routine 0
 		move.b	#$18,obActWid(a0)
 		move.b	#4,obRender(a0) ; render_flags(Tails) = $80 | initial render_flags(Sonic)
 		cmpa.w	#v_player,a0	;is Tails player 1?
-		bne.w	.nospeed	;if not, don't set speed	
+		bne.w	.nospeed	;if not, don't set speed
+		move.w	#make_art_tile(ArtTile_Sonic,0,0),obGfx(a0)	
 		bsr.w	Sonic_SetSpeed
 		;move.w	#son_speedmax,(v_sonspeedmax).w ; Sonic's top speed
 		;move.w	#son_acceleration,(v_sonspeedacc).w ; Sonic's acceleration
@@ -2631,6 +2632,10 @@ Tails_LoadGfx:
 		move.b	d0,(v_tlsframenum).w		; update cached frame number
 		lea	(MilesDynPLC).l,a2	; load Tails' DPLC
 		move.w	#ArtTile_Tails*tile_size,d4	; starting VRAM tile
+		cmpa.w	#v_player,a0			;is player 1?
+		bne.s	.tailsart			;if not, p2 spot
+		move.w	#ArtTile_Sonic*tile_size,d4	; starting VRAM tile
+.tailsart:
 		move.l	#Art_Miles,d6
 		jmp	(LoadDynPLC).l			; load DPLC
 .end:

@@ -73,7 +73,7 @@ Sign_Spin:	; Routine 4
 		addq.b	#1,obAnim(a0)	; load tails sign
 		bra.s	.loadsign		; branch to rest of code
 		.checkifknuckles:
-		cmpi.b	#3,(v_character).w	; is the multiple character flag set to 3 (Knuckles)?
+		cmpi.b	#2,(v_character).w	; is the multiple character flag set to 2 (Knuckles)?
 		bne.s	.sonicsign		; if not, load Sonic's signpost
 		addq.b	#2,obAnim(a0)	; load knuckles sign
 		bra.s	.loadsign		; branch to rest of code

@@ -42,6 +42,10 @@ Sonic_Main:	; Routine 0
 		move.b	#9,obWidth(a0)
 		move.l	#Map_Sonic,obMap(a0)
 		move.w	#make_art_tile(ArtTile_Sonic,0,0),obGfx(a0)
+		cmpa.w	#v_player,a0			;is player 1?
+		beq.s	.sonicgfxdecided			;if yes, branch
+		move.w	#make_art_tile(ArtTile_Tails,0,0),obGfx(a0)	;move sonic into p2 spot
+.sonicgfxdecided:
 		move.b	#2,obPriority(a0)
 		move.b	#$18,obActWid(a0)
 		move.b	#4,obRender(a0)
@@ -2178,6 +2182,9 @@ Sonic_LoadGfx:
 		lea	(SonicDynPLC).l,a2		; load Sonic DPLC table
 	.loadplc:
 		move.w	#ArtTile_Sonic*tile_size,d4	; starting VRAM tile
+		cmpa.w	#v_player,a0			;is player 1?
+		beq.s	.sonicart			;if yes, branch
+		move.w	#ArtTile_Tails*tile_size,d4	;move sonic into p2 spot
 	.sonicart:
 		move.l	#Art_Sonic,d6			; base Sonic art pointer
 	.loadart:
@@ -2207,9 +2214,9 @@ Sonic_SwitchToPartner:
 		tst.b	(f_playerctrl).w		;is Sonic frozen?
 		bne.w	.noswitch			;if yes, don't switch
 		tst.b	(f_playerctrl2).w		;is Tails frozen?
-		bne.s	.noswitch			;if yes, don't switch
+		bne.w	.noswitch			;if yes, don't switch
 		tst.b	(f_lockctrl).w		;is Sonic unable to control?
-		bne.s	.noswitch			;if yes, don't switch
+		bne.w	.noswitch			;if yes, don't switch
 		tst.b	(f_lockctrlp2).w		;is Tails unable to control?
 		bne.s	.noswitch			;if yes, don't switch
 		cmpi.b	#id_Wait,obAnim(a0)	;standing still?
@@ -2218,21 +2225,23 @@ Sonic_SwitchToPartner:
 		bne.s	.noswitch			;if not, don't switch
 		addq.l	#4,sp				;delay all other routines
 
-		cmpi.b	#id_SuperAfterImg,(v_starsobj4+obID).w	;does afterimg exist
-		bne.s	.noafterimg		
+		;cmpi.b	#id_SuperAfterImg,(v_starsobj4+obID).w	;does afterimg exist
+		;bne.s	.noafterimg		
 		move.l	(v_player2+obMap),(v_starsobj4+obMap).w	; load other player's mappings
-		move.l	(v_player2+obGfx),(v_starsobj4+obGfx).w	; load other player's art tile
+		;move.l	(v_player2+obGfx),(v_starsobj4+obGfx).w	; load other player's art tile
 .noafterimg
+		clr.b	(v_player+obAniFrame).w			;hide animation while players update
+		clr.b	(v_player2+obAniFrame).w			;hide animation while players update
+		move.b	#id_Null,(v_player+obAnim).w			;hide animation while players update
+		move.b	#id_Null,(v_player2+obAnim).w			;hide animation while players update
 		move.b	(v_player+obID).w,(v_player+obRoutine).w	;back up id to obRoutine
 		move.b	(v_player2+obID).w,(v_player2+obRoutine).w
 		move.b	(v_player+obRoutine).w,(v_player2+obID).w	;switch characters
 		move.b	(v_player2+obRoutine).w,(v_player+obID).w	
 		clr.b	(v_player+obRoutine).w				;clear obRoutine
 		clr.b	(v_player2+obRoutine).w
-		clr.b	(v_player+obAnim).w				;clear animations
-		clr.b	(v_player2+obAnim).w
-		clr.b	(v_player+obPrevAni).w				;clear animations
-		clr.b	(v_player2+obPrevAni).w
+		clr.b	(v_tailstails+obRoutine).w
+		clr.b	(v_tailstails+obID).w		;"delete" tails tails
 		move.w	(v_player+obX).w,(v_player2+obX).w
 		move.w	(v_player+obY).w,(v_player2+obY).w
 		move.w	#sfx_Switch,d0

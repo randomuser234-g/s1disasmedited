@@ -21,10 +21,12 @@ Obj05_parent_prev_anim = objoff_30
 Obj05_Init:
 	addq.b	#2,obRoutine(a0) ; => Obj05_Main
 	move.l	#Map_Miles,obMap(a0)
+	movea.w	objoff_3E(a0),a2 ; a2=character			;added
 	move.w	#make_art_tile(ArtTile_TailsTails,0,0),obGfx(a0)
-	cmpi.b	#id_Special,(v_gamemode).w ; is game on special stage?
-	bne.s	.notss	; if not, branch
-	move.w	#make_art_tile(ArtTile_Sonic,0,0),obGfx(a0)
+	cmpa.w	#v_player,a2					;is p1
+	bne.s	.notss						;if not, p2 spot
+.tailstailsart:
+	move.w	#make_art_tile(ArtTile_TailsTailsP1,0,0),obGfx(a0)	;otherwise p1 arttile
 .notss:
 	move.b	#2,obPriority(a0)
 	move.b	#$18,obActWid(a0)
@@ -168,11 +170,13 @@ LoadTailsTailsDynPLC:
 		cmp.b	(v_tlstlsframenum).w,d0		; has the frame changed?
 		beq.s	.end				; if not, nothing to do
 		move.b	d0,(v_tlstlsframenum).w		; update cached frame number
-		lea	(MilesDynPLC).l,a2	; load Tails' DPLC
+
 		move.w	#ArtTile_TailsTails*tile_size,d4	; starting VRAM tile
-		cmpi.b	#id_Special,(v_gamemode).w ; is game on special stage?
-		bne.s	.notss	; if not, branch
-		move.w	#ArtTile_Sonic*tile_size,d4	; starting VRAM tile
+		cmpa.w	#v_player,a2
+		bne.s	.tailstailsart
+		move.w	#ArtTile_TailsTailsP1*tile_size,d4	; starting VRAM tile
+.tailstailsart
+		lea	(MilesDynPLC).l,a2	; load Tails' DPLC
 .notss:
 		move.l	#Art_Miles,d6
 		jmp	(LoadDynPLC).l			; load DPLC

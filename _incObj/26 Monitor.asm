@@ -96,7 +96,7 @@ SolidObject_Monitor:
 Mon_Animate:	; Routine 6
 		cmpi.b	#1,(v_character).w	; is the multiple character flag set to 1 (Tails)?
 		beq.s	.checksonicmonitor	; if yes, check the type of monitor
-		cmpi.b	#3,(v_character).w	; is the multiple character flag set to 3 (Knuckles)?
+		cmpi.b	#2,(v_character).w	; is the multiple character flag set to 2 (Knuckles)?
 		beq.s	.checksonicmonitor	; yes, check the type of monitor
 		bra.s	.loadmap		;skip this code if neither character is there
 	.checksonicmonitor:

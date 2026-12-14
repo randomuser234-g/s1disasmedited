@@ -216,11 +216,11 @@ Debug_ChgItem:
 		bra.s	.sonicssmap		
 .charcheckss:					;use character select to decide maps
 
-		cmpi.b	#0,(v_character).w	; is the multiple character flag set to 0 (Sonic)?
+		tst.b	(v_character).w		; is the multiple character flag set to 0 (Sonic)?
 		beq.s	.sonicssmap		; if not, check Tails' mappings
 		cmpi.b	#1,(v_character).w	; is the multiple character flag set to 1 (Tails)?
 		beq.s	.tailsmap		; if not, check Knuckles' mappings
-		cmpi.b	#3,(v_character).w	; is the multiple character flag set to 3 (Knuckles)?
+		cmpi.b	#2,(v_character).w	; is the multiple character flag set to 3 (Knuckles)?
 		beq.s	.knucklesmap		; if not, use Sonic's mappings
 
 	.sonicssmap:
@@ -229,7 +229,8 @@ Debug_ChgItem:
 		rts
 	.tailsmap:
 		move.l	#Map_Miles,obMap(a0)	; load Tails' mappings
-		move.w	#make_art_tile(ArtTile_Tails,0,0),obGfx(a0)
+		move.w	#make_art_tile(ArtTile_Sonic,0,0),obGfx(a0)	;everyone has sonic's art tile in 1p
+		;move.w	#make_art_tile(ArtTile_Tails,0,0),obGfx(a0)
 		rts
 	.knucklesmap:
 		move.l	#Map_Knuckles,obMap(a0)	; load Knuckles' mappings

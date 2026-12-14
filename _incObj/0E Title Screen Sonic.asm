@@ -25,10 +25,10 @@ TSon_Main:	; Routine 0
 	endif
 		move.w	#$DE,obScreenY(a0) ; position is fixed to screen
 		cmpi.b	#1,(v_character).w	; is the multiple character flag set to 1 (Tails)?
-		beq.s	.tailsmaptitle		; if not, load Sonic's mappings
-		cmpi.b	#3,(v_character).w	; is the multiple character flag set to 1 (Tails)?
-		beq.s	.knucklesmaptitle		; if not, load Sonic's mappings
-
+		beq.s	.tailsmaptitle		; if yes, load Tails' mappings
+		cmpi.b	#2,(v_character).w	; is the multiple character flag set to 2 (Knuckles)?
+		beq.s	.knucklesmaptitle		; if not, load Knuckles' mappings
+		;otherwise load sonic
 	.sonicmaptitle:
 		move.l	#Map_TSon,obMap(a0)
 		bra.s	.loadmaptitle
