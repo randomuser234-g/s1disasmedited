@@ -341,13 +341,7 @@ LZWindTunnels:
 		cmpi.b	#4,obRoutine(a1) ; is Sonic hurt/dying?
 		bhs.w	.clrquit	; if yes, branch
 		clr.b	double_jump_flag(a1)
-		cmpi.b	#id_TailsPlayer,obID(a1)	; is the character tails?
-		bne.s	.startwtunnel				;if yes, branch
-.tailsjump:
-		move.b	#1,(f_wtunnelmodep2).w			;tails wind tunnel
-		bra.s	.skipsonicwtunnel
-.startwtunnel:
-		move.b	#1,(f_wtunnelmode).w
+		bset	d5,(f_wtunnelmode).w		;was move.b
 .skipsonicwtunnel:
 	if FixBugs
 		; See above.
@@ -399,24 +393,13 @@ LZWindTunnels:
 .chknext:
 		addq.w	#8,a2		; use second set of values (act 1 only)
 		dbf	d1,.chksonic	; on act 1, repeat for a second tunnel
-		cmpi.b	#id_TailsPlayer,obID(a1)	; is the character tails?
-		beq.s	.tailschkquit				;if yes, branch
-		tst.b	(f_wtunnelmode).w ; is Sonic still in a tunnel?
-		beq.s	.quit		; if yes, branch
-		bra.s	.quittunnel
-.tailschkquit:
-		tst.b	(f_wtunnelmodep2).w ; is Tails still in a tunnel?
+		btst	d5,(f_wtunnelmode).w ; is Sonic still in a tunnel?	;was tst.b
 		beq.s	.quit		; if yes, branch
 .quittunnel:
 		move.b	#id_Walk,obAnim(a1)	; use walking animation
 
 .clrquit:
-		cmpi.b	#id_TailsPlayer,obID(a1)	; is the character tails?
-		beq.s	.tailsclrquit				;if yes, branch
-		clr.b	(f_wtunnelmode).w ; finish tunnel
-		bra.s	.quit
-.tailsclrquit:
-		clr.b	(f_wtunnelmodep2).w ; finish tunnel
+		bclr	d5,(f_wtunnelmode).w ; finish tunnel	;was clr.b
 .quit:
 		rts
 ; End of function LZWindTunnels
@@ -443,10 +426,12 @@ LZWaterSlides:
 		bne.s	locret_3F7A	; if not, branch
 
 		lea	(v_player).w,a1
+		moveq	#0,d5					;bit for player 1 slidemode
 		tst.b	(v_player2+obID).w			;does any player 2 exist?
 		beq.s	.chksonic					;if not, p1 only
 		bsr.s	.chksonic				;run for sonic
 		lea	(v_player2).w,a1			;then handle tails p2
+		moveq	#1,d5					;bit for player 2 slidemode
 .chksonic:
 		btst	#1,obStatus(a1)	; is Sonic jumping?
 		bne.s	loc_3F6A	; if not, branch
@@ -467,21 +452,10 @@ loc_3F62:
 		beq.s	LZSlide_Move
 
 loc_3F6A:
-		cmpi.b	#id_TailsPlayer,obID(a1)	; is the character tails?
-		beq.s	.tailschkslide			;if yes, branch
-
-		tst.b	(f_slidemode).w
+		btst	d5,(f_slidemode).w		;was clr.b and no d5
 		beq.s	locret_3F7A
 		move.w	#5,locktime(a1)	; lock D-Pad for 5 frames
-		clr.b	(f_slidemode).w
-		bra.s	locret_3F7A
-
-.tailschkslide:
-
-		tst.b	(f_slidemodep2).w
-		beq.s	locret_3F7A
-		move.w	#5,locktime(a1)	; lock D-Pad for 5 frames
-		clr.b	(f_slidemodep2).w
+		bclr	d5,(f_slidemode).w		;was clr.b and no d5
 
 locret_3F7A:
 		rts
@@ -502,13 +476,8 @@ loc_3F84:
 loc_3F9A:
 		clr.b	obInertia+1(a1)
 		move.b	#id_WaterSlide,obAnim(a1) ; use Sonic's "sliding" animation
-		cmpi.b	#id_TailsPlayer,obID(a1)	; is the character tails?
-		beq.s	.tailssetslide			;if yes, branch
-		move.b	#1,(f_slidemode).w	; set water slide flag
-		bra.s	.watersound
-.tailssetslide:
-		move.b	#1,(f_slidemodep2).w	; set water slide flag
-.watersound:
+		bset	d5,(f_slidemode).w	; set water slide flag		;was move.b
+
 		move.b	(v_vbla_byte).w,d0
 		andi.b	#$1F,d0
 		bne.s	locret_3FBE
