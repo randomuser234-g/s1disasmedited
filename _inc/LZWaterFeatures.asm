@@ -341,6 +341,7 @@ LZWindTunnels:
 		cmpi.b	#4,obRoutine(a1) ; is Sonic hurt/dying?
 		bhs.w	.clrquit	; if yes, branch
 		clr.b	double_jump_flag(a1)
+		clr.b	spindash_flag(a1)
 		bset	d5,(f_wtunnelmode).w		;was move.b
 .skipsonicwtunnel:
 	if FixBugs
@@ -359,34 +360,38 @@ LZWindTunnels:
 		add.w	d0,obY(a1)	; adjust Sonic's y-axis for curve of tunnel
 
 .movesonic:
+		;d1 isn't touched here, check controller
 		addq.w	#4,obX(a1)
 		move.w	#$400,obVelX(a1) ; move Sonic horizontally
 		move.w	#0,obVelY(a1)
 		move.b	#id_Float2,obAnim(a1)	; use floating animation
 		bset	#1,obStatus(a1)
 
-		cmpi.b	#id_TailsPlayer,obID(a1)	; is the character tails?		;added
-		beq.s	.tailschkup			;if yes, branch
-		btst	#bitUp,(v_jpadhold2).w ; is up pressed?
+		move.w	(v_jpadhold1).w,d1	;here are normal p1 inputs
+		cmpa.w	#v_player,a1			;is player 1?
+		beq.s	.chkupdn
+
+		move.w	(v_jpadhold2).w,d1	;here are normal p2 inputs
+		tst.w	(v_tailscontrol).w		;is human controlled?
+		bne.s	.chkupdn			;if yes, branch
+		move.w	(v_jpadhold2).w,d1	;use p1 logical controls
+		cmpi.b	#id_TailsPlayer,obID(a1)	;is the player tails?
+		bne.s	.chkupdn			;if not, branch
+		move.w	(v_jpadhold2p2).w,d1	;use p2 logical controls
+
+.chkupdn
+		;add +8 to make hold input
+		btst	#bitUp+8,d1				;(v_jpadhold2).w ; is up pressed?
 		beq.s	.down		; if not, branch
 		subq.w	#1,obY(a1)	; move Sonic up on pole
 
 .down:
-		btst	#bitDn,(v_jpadhold2).w ; is down being pressed?
+		btst	#bitDn+8,d1				;(v_jpadhold2).w ; is down being pressed?
 		beq.s	.end		; if not, branch
 		addq.w	#1,obY(a1)	; move Sonic down on pole
-		rts
-			;tails movement added
-.tailschkup:
-		btst	#bitUp,(v_jpadhold2p2).w ; is up pressed?
-		beq.s	.tailschkdown		; if not, branch
-		subq.w	#1,obY(a1)	; move Tails up on pole
 
-.tailschkdown:
-		btst	#bitDn,(v_jpadhold2p2).w ; is down being pressed?
-		beq.s	.end		; if not, branch
-		addq.w	#1,obY(a1)	; move Tails down on pole
 .end:
+		moveq	#0,d1		;clear d1, then return
 		rts
 ; ===========================================================================
 
