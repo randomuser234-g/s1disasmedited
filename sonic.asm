@@ -4231,10 +4231,10 @@ End_LoadSonic:
 		move.b	#1,(f_lockctrl).w ; lock controls
 		move.w	#(btnL<<8),(v_jpadhold2).w ; move Sonic to the left
 		move.w	#-$800,(v_player+obInertia).w ; set Sonic's speed
-		cmpi.b	#id_SonicPlayer,(v_player2+obID).w	;does p2 sonic exist?
-		beq.s	.p2tailsrun		;if yes, run relevant code
-		cmpi.b	#id_TailsPlayer,(v_player2+obID).w	;does p2 tails exist?
-		bne.s	.skipp2tails		;if not, skip relevant code
+		tst.b	(v_player2+obID).w	;does any p2 exist?
+		beq.s	.skipp2tails		;if not, skip relevant code
+		cmpi.b	#id_KnucklesPlayer,(v_player2+obID).w	;does a valid p2 exist?
+		bgt.s	.skipp2tails		;if not, skip relevant code
 ;make tails run with sonic
 .p2tailsrun:
 		move.w	#6,(v_tailscpuroutine).w	; => TailsCPU_Normal
@@ -4360,10 +4360,10 @@ End_MoveSonic:
 		rts
 ;added p2 tails specific ending code
 .end_MoveTails:
-		cmpi.b	#id_SonicPlayer,(v_player2+obID).w	;does p2 sonic exist?
-		beq.s	.chktailsrun		;if yes, run relevant code
-		cmpi.b	#id_TailsPlayer,(v_player2+obID).w	;does p2 tails exist?
-		bne.s	.skipp2tails		;if not, skip relevant code
+		tst.b	(v_player2+obID).w	;does any p2 exist?
+		beq.s	.chktailsrun		;if not, skip relevant code
+		cmpi.b	#id_KnucklesPlayer,(v_player2+obID).w	;does a valid p2 exist?
+		bgt.s	.skipp2tails		;if not, skip relevant code
 .chktailsrun:
 		cmpi.w	#$C0,(v_player2+obX).w ; has Tails passed $70 on x-axis?
 		bhs.s	.skipp2tails	; if not, branch
