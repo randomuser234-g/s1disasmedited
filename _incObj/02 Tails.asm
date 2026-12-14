@@ -122,8 +122,15 @@ Tails_Control:	; Routine 2
 		bsr.w	Tails_Water
 		move.b	(v_anglebuffer).w,angleright(a0)
 		move.b	(v_anglebuffer2).w,angleleft(a0)
-		tst.b	(f_wtunnelmodep2).w
+		cmpa.w	#v_player,a0	
+		bne.s	.player2chkwtunnel
+		btst	#0,(f_wtunnelmode).w			;was tst.b
 		beq.s	.nowindtunnel
+		bra.s	.windtunnelhit
+.player2chkwtunnel:
+		btst	#1,(f_wtunnelmode).w			;was tst.b
+		beq.s	.nowindtunnel
+.windtunnelhit:
 		tst.b	obAnim(a0)
 		bne.s	.nowindtunnel
 		move.b	obPrevAni(a0),obAnim(a0)
@@ -312,7 +319,7 @@ return_1BB88:
 ; ---------------------------------------------------------------------------
 ; loc_1BB8A:
 TailsCPU_Flying:
-		clr.b	(f_wtunnelmodep2).w ; disable tunnel for P2
+	bclr	#1,(f_wtunnelmode).w ; disable tunnel for P2	;was clr.b
 
 	btst	#7,obRender(a0)
 	bne.s	TailsCPU_FlyingOnscreen
@@ -934,8 +941,17 @@ Tails_Move:
 		move.w	(v_sonspeedmax).w,d6
 		move.w	(v_sonspeedacc).w,d5
 		move.w	(v_sonspeeddec).w,d4
-		tst.b	(f_slidemodep2).w		;changed from f_slidemode
+
+		cmpa.w	#v_player,a0
+		bne.s	.p2slidemode
+		btst	#0,(f_slidemode).w		;changed from f_slidemode	;was tst.b
 		bne.w	loc_12FEEDup
+		bra.s	.noslidemode
+.p2slidemode:
+		btst	#1,(f_slidemode).w		;changed from f_slidemode	;was tst.b
+		bne.w	loc_12FEEDup
+
+.noslidemode:
 		tst.w	locktime(a0)	; is Sonic's D-Pad input temporarily locked?
 		bne.w	Tails_ResetScr	; if yes, ignore D-Pad input
 		btst	#bitL,(v_jpadhold2p2).w ; is left being pressed?
@@ -1239,8 +1255,17 @@ Tails_RollSpeed:
 		moveq	#6,d5	; natural roll deceleration = 1/2 normal acceleration
 		move.w	(v_sonspeeddec).w,d4
 		asr.w	#2,d4
-		tst.b	(f_slidemodep2).w		;changed from f_slidemode
+
+		cmpa.w	#v_player,a0
+		bne.s	.p2slidemode
+		btst	#0,(f_slidemode).w		;changed from f_slidemode	;was tst.b
 		bne.w	loc_131CCDup
+		bra.s	.noslidemode
+.p2slidemode:
+		btst	#1,(f_slidemode).w		;changed from f_slidemode	;was tst.b
+		bne.w	loc_131CCDup
+
+.noslidemode:
 		tst.w	locktime(a0)	; is Sonic's D-Pad input temporarily locked?
 		bne.s	.notright	; if yes, ignore D-Pad input
 		btst	#bitL,(v_jpadhold2p2).w ; is left being pressed?
@@ -1519,8 +1544,17 @@ Tails_LevelBound:
 
 
 Tails_Roll:
-		tst.b	(f_slidemodep2).w		;changed from f_slidemode
-		bne.s	.noroll
+
+		cmpa.w	#v_player,a0
+		bne.s	.p2slidemode
+		btst	#0,(f_slidemode).w		;changed from f_slidemode	;was tst.b
+		bne.w	.noroll
+		bra.s	.noslidemode
+.p2slidemode:
+		btst	#1,(f_slidemode).w		;changed from f_slidemode	;was tst.b
+		bne.w	.noroll
+
+.noslidemode:
 		move.b	(v_jpadhold2p2).w,d0
 		andi.b	#btnL+btnR,d0	; is left/right being pressed?
 		bne.s	.noroll		; if yes, branch

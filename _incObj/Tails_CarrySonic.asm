@@ -1,13 +1,19 @@
 Tails_CarrySonic:
-	tst.b	(v_player+spindash_flag).w	;already started peelout?
+	tst.b	spindash_flag(a1)	;already started peelout?
 	bne.w	.stopcarrysonic	;if yes, don't carry sonic
 
-	tst.b	(v_player+double_jump_flag).w	;already started glide/climbing?
+	tst.b	double_jump_flag(a1)	;already started glide/climbing?
 	bne.w	.stopcarrysonic	;if yes, don't carry knuckles
 
-	tst.b	(f_wtunnelmode).w	;wind tunnel active?
+	cmpa.w	#v_player,a1
+	bne.s	.2pwtunnelchk
+	btst	#0,(f_wtunnelmode).w	;wind tunnel active?	;was tst.b
 	bne.w	.stopcarrysonic		;if yes, stop carrying sonic
-
+	bra.s	.afterwtunnel
+.2pwtunnelchk:
+	btst	#1,(f_wtunnelmode).w	;wind tunnel active?	;was tst.b
+	bne.w	.stopcarrysonic		;if yes, stop carrying sonic
+.afterwtunnel:
 	tst.b	(f_playerctrl).w	;controlled by objects?
 	bmi.w	.stopcarrysonic		;if yes, stop carrying sonic
 

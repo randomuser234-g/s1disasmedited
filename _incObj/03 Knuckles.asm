@@ -101,8 +101,15 @@ Knuckles_Control:	; Routine 2
 		bsr.w	Knuckles_Water
 		move.b	(v_anglebuffer).w,angleright(a0)
 		move.b	(v_anglebuffer2).w,angleleft(a0)
-		tst.b	(f_wtunnelmode).w
+		cmpa.w	#v_player,a0	
+		bne.s	.player2chkwtunnel
+		btst	#0,(f_wtunnelmode).w			;was tst.b
 		beq.s	.nowindtunnel
+		bra.s	.windtunnelhit
+.player2chkwtunnel:
+		btst	#1,(f_wtunnelmode).w			;was tst.b
+		beq.s	.nowindtunnel
+.windtunnelhit:
 		tst.b	obAnim(a0)
 		bne.s	.nowindtunnel
 		move.b	obPrevAni(a0),obAnim(a0)
@@ -396,8 +403,17 @@ Knuckles_Move:
 		move.w	(v_sonspeedmax).w,d6
 		move.w	(v_sonspeedacc).w,d5
 		move.w	(v_sonspeeddec).w,d4
-		tst.b	(f_slidemode).w
+
+		cmpa.w	#v_player,a0
+		bne.s	.p2slidemode
+		btst	#0,(f_slidemode).w		;changed from f_slidemode	;was tst.b
 		bne.w	loc_12FEEKnuckles
+		bra.s	.noslidemode
+.p2slidemode:
+		btst	#1,(f_slidemode).w		;changed from f_slidemode	;was tst.b
+		bne.w	loc_12FEEKnuckles
+
+.noslidemode:
 		tst.w	locktime(a0)	; is Knuckles's D-Pad input temporarily locked?
 		bne.w	Knuckles_ResetScr	; if yes, ignore D-Pad input
 		btst	#bitL,(v_jpadhold2).w ; is left being pressed?
@@ -709,8 +725,17 @@ Knuckles_RollSpeed:
 		moveq	#6,d5	; natural roll deceleration = 1/2 normal acceleration
 		move.w	(v_sonspeeddec).w,d4
 		asr.w	#2,d4
-		tst.b	(f_slidemode).w
+
+		cmpa.w	#v_player,a0
+		bne.s	.p2slidemode
+		btst	#0,(f_slidemode).w		;changed from f_slidemode	;was tst.b
 		bne.w	loc_131CCKnuckles
+		bra.s	.noslidemode
+.p2slidemode:
+		btst	#1,(f_slidemode).w		;changed from f_slidemode	;was tst.b
+		bne.w	loc_131CCKnuckles
+
+.noslidemode:
 		tst.w	locktime(a0)	; is Knuckles's D-Pad input temporarily locked?
 		bne.s	.notright	; if yes, ignore D-Pad input
 		btst	#bitL,(v_jpadhold2).w ; is left being pressed?
@@ -999,8 +1024,17 @@ Knuckles_LevelBound:
 
 
 Knuckles_Roll:
-		tst.b	(f_slidemode).w
-		bne.s	.noroll
+
+		cmpa.w	#v_player,a0
+		bne.s	.p2slidemode
+		btst	#0,(f_slidemode).w		;changed from f_slidemode	;was tst.b
+		bne.w	.noroll
+		bra.s	.noslidemode
+.p2slidemode:
+		btst	#1,(f_slidemode).w		;changed from f_slidemode	;was tst.b
+		bne.w	.noroll
+
+.noslidemode:
 		move.b	(v_jpadhold2).w,d0
 		andi.b	#btnL+btnR,d0	; is left/right being pressed?
 		bne.s	.noroll		; if yes, branch

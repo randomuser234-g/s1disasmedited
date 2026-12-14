@@ -145,8 +145,8 @@ MBlock_02_Wait:
 
 MBlock_Type03:
 		moveq	#0,d3
-		move.b	obActWid(a0),d3
-		bsr.w	ObjHitWallRight
+		move.b	obActWid(a0),d3	
+		jsr	ObjHitWallRight		;change from bsr.w
 		tst.w	d1		; has the platform hit a wall?
 		bmi.s	MBlock_03_End	; if yes, branch
 		addq.w	#1,obX(a0)	; move platform to the right
@@ -162,7 +162,7 @@ MBlock_03_End:
 MBlock_Type05:
 		moveq	#0,d3
 		move.b	obActWid(a0),d3
-		bsr.w	ObjHitWallRight
+		jsr	ObjHitWallRight	; change from bsr.w
 		tst.w	d1		; has the platform hit a wall?
 		bmi.s	MBlock_05_End	; if yes, branch
 		addq.w	#1,obX(a0)	; move platform to the right
