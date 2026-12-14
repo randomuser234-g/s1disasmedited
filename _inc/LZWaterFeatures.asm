@@ -340,12 +340,10 @@ LZWindTunnels:
 .allowtunnel:
 		cmpi.b	#4,obRoutine(a1) ; is Sonic hurt/dying?
 		bhs.w	.clrquit	; if yes, branch
+		clr.b	double_jump_flag(a1)
 		cmpi.b	#id_TailsPlayer,obID(a1)	; is the character tails?
-		beq.s	.tailsjump				;if yes, branch
-		clr.b	(f_doublejump).w
-		bra.s	.startwtunnel
+		bne.s	.startwtunnel				;if yes, branch
 .tailsjump:
-		clr.b	(f_doublejumpp2).w			;clear tails doublejump
 		move.b	#1,(f_wtunnelmodep2).w			;tails wind tunnel
 		bra.s	.skipsonicwtunnel
 .startwtunnel:
