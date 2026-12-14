@@ -10,15 +10,19 @@ CREDITS, not all code, graphics is original, much of it from sonic retro guides,
 
 -Tails playable with flight and S2 spindash, press down on D-pad mid flight to cancel
 
--Sonic and tails can be played together, press option once to enable (lamppost sound), press again to disable (bumper sound)
+-Knuckles is implemented in the game as well
 
--knuckles is "implemented" in the game as well
+-Sonic and tails can be played together, any pair of characters "works" now at this point, press the toggle to cycle characters
+
+0=disabled, 1=Sonic, 2=Tails, 3=Knuckles
 
 -other tweaks (roll lock and speed caps removed)
 
 -drop dash by holding A/B/C in air
 
 -S1 style peelout based on the continue screen animation, about 65 frames to charge (also disables cd run animation)
+
+-Swappable partner on a whim, press C when toggled and both characters are standing still
 
 -A few bonus options (super sonic, water everywhere) (only one at a time)
 
@@ -39,6 +43,10 @@ known issues:
 drop dash is not sonic mania animations + unique sound effect
 
 lots of lag when playing a partner Tails game
+
+control bugs at some points having most pairs of characters together, their controls intertwined (credits/demos, LZ water tunnels, poles)
+
+when swapping characters, their graphics don't update right until a new frame happens
 
 climbing on wall near crusher pushes knuckles into floor, easy clipping
 
