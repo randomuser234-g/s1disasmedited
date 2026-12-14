@@ -142,6 +142,9 @@ jumping:	equ $3C	; flag set while Sonic is jumping
 standonobject:	equ $3D	; object index Sonic stands on
 locktime:	equ $3E	; temporary D-Pad control lock timer (2 bytes)
 
+spindash_counter	equ restartime	;reuse restart timer as spindash, won't be used when alive usually
+double_jump_flag:	equ obColProp	;since obColProp is unused on knux, use here for glide
+
 ; Miscellaneous object scratch-RAM
 objoff_25:	equ $25
 objoff_26:	equ $26

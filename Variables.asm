@@ -230,12 +230,12 @@ v_tlsframenum:		ds.b	1		; frame to display for Tails
 v_anglebuffer2:		ds.b	1		; other angle of collision block that Sonic or object is standing on
 v_tlstlsframenum:	ds.b	1		; frame to display for Tails' tails
 v_opl_routine:		ds.b	1		; ObjPosLoad - routine counter
-f_doublejump:		ds.b	1		; use for knuckles glide
+			ds.b	1		; use for knuckles glide f_doublejump	(unused now)
 v_opl_screen:		ds.w	1		; ObjPosLoad - screen variable
 v_opl_data:		ds.b	$10		; ObjPosLoad - data buffer
 v_ssangle:		ds.w	1		; Special Stage angle
 v_ssrotate:		ds.w	1		; Special Stage rotation speed
-f_doublejumpp2:		ds.b	1		; double jump flag for tails 
+			ds.b	1		; double jump flag for tails f_doublejumpp2 (unused now)
 v_doublejumpprop:	ds.b	1		; property for knux glide
 v_glidecolflags:	ds.b	1		;gliding collision stuff
 v_super:		ds.b	1		;super sonic state on/off
@@ -457,10 +457,10 @@ v_scorelife:		ds.l	1		; points required for an extra life (JP1 only)
 	endif
 			ds.b	$14		; unused
 v_flytimer:		ds.w	1		;timer until tails is tired
-v_spindashcountp2:	ds.w	1		; spindash counter but for p2 tails
+			ds.w	1		; spindash counter but for p2 tails v_spindashcountp2 unused
 v_dropdashtoggle:	ds.b	1		;dropdash toggle
 v_havepartner:		ds.b	1		; flag to have tails follow you
-v_spindashcount:	ds.w	1	; this is the spindash counter now, definition in Sonic Peelout2.asm
+			ds.w	1		; this was the spindash counter, v_spindashcount unused
 f_levselcheat:		ds.b	1		; level select cheat flag
 f_slomocheat:		ds.b	1		; slow motion & frame advance cheat flag
 f_debugcheat:		ds.b	1		; debug mode cheat flag
