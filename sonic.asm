@@ -4247,7 +4247,7 @@ End_LoadSonic:
 .p2tailsrun:
 		move.w	#6,(v_tailscpuroutine).w	; => TailsCPU_Normal
 		move.b	#$0,(f_playerctrl2).w
-		move.b	#id_Walk,obAnim(a0)
+		move.b	#id_Walk,(v_player2+obAnim).w
 		move.b	#1,(f_lockctrlp2).w ; lock controls
 		bset	#0,(v_player2+obStatus).w ; make Tails face left
 		move.w	#(btnL<<8),(v_jpadhold2p2).w ; move Tails to the left
