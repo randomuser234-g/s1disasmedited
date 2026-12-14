@@ -2225,9 +2225,9 @@ Sonic_SwitchToPartner:
 		tst.b	(f_lockctrlp2).w		;is Tails unable to control?
 		bne.w	.noswitch			;if yes, don't switch
 		cmpi.b	#id_Wait,obAnim(a0)	;standing still?
-		bne.s	.noswitch			;if not, don't switch
+		bne.w	.noswitch			;if not, don't switch
 		cmpi.b	#id_Wait,(v_player2+obAnim).w	;standing still?
-		bne.s	.noswitch			;if not, don't switch
+		bne.w	.noswitch			;if not, don't switch
 		addq.l	#4,sp				;delay all other routines
 
 		cmpi.b	#id_SuperAfterImg,(v_starsobj4+obID).w	;does afterimg exist
@@ -2242,12 +2242,16 @@ Sonic_SwitchToPartner:
 		clr.b	(v_tailstails+obID).w		;"delete" tails tails
 
 		move.b	(v_player2+obRoutine).w,(v_player+obID).w
-		move.b	#id_Null,(v_player+obAnim).w			;hide animation while players update
+		move.b	#id_Walk,(v_player+obAnim).w			;hide animation while players update
 		move.b	#id_Run,(v_player+obPrevAni).w ; restart Sonic's animation
+		bset	#1,(v_player+obStatus).w			;force set to air
+		bclr	#3,(v_player+obStatus).w			;force get off object
 
 		move.b	(v_player+obRoutine).w,(v_player2+obID).w	;switch characters	
-		move.b	#id_Null,(v_player2+obAnim).w			;hide animation while players update
+		move.b	#id_Walk,(v_player2+obAnim).w			;hide animation while players update
 		move.b	#id_Run,(v_player2+obPrevAni).w
+		bset	#1,(v_player2+obStatus).w
+		bclr	#3,(v_player2+obStatus).w
 
 		clr.b	(v_player+obRoutine).w				;clear obRoutine
 		clr.b	(v_player2+obRoutine).w
