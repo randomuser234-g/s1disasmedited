@@ -311,7 +311,7 @@ TailsCPU_Respawn:
 	move.w	d0,obY(a0)
 	ori.w	#(1<<15),obGfx(a0)
 	clr.b	spindash_flag(a0)
-	clr.b	spindash_counter(a0)
+	clr.w	spindash_counter(a0)
 
 return_1BB88:
 	rts
@@ -448,7 +448,7 @@ TailsCPU_Normal:
 	; Sonic's dead; fly down to his corpse
 	move.w	#4,(v_tailscpuroutine).w	; => TailsCPU_Flying
 	clr.b	spindash_flag(a0)
-	clr.b	spindash_counter(a0)
+	clr.w	spindash_counter(a0)
 	move.b	#$81,(f_playerctrl2).w ; lock controls and disable object interaction
 	move.b	#1<<1,obStatus(a0)
 	jsr	Tails_FlyAnimNoTimer		;flying animation
@@ -836,8 +836,8 @@ Tails_Water:
 
 ; Obj02_MdNormal:
 Tails_MdNormal:
-		bsr.w	Sonic_SwitchToPartner
                 clr.b	double_jump_flag(a0)              ; clear jump flag
+		bsr.w	Sonic_SwitchToPartner
 		bsr.w	TailsSetHeight
 		bsr.w	Tails_SpinDash
 		;bsr.w	Sonic_Peelout
