@@ -31,16 +31,19 @@ Pole_Main:	; Routine 0
 
 Pole_Action:	; Routine 2
 		lea	(v_player).w,a1		;first check player 1
-		bsr.s	.decideinputs
+		move.w	(v_jpadhold1).w,d1	;here are normal p1 inputs
 		moveq	#0,d5			;p1 bit
 		bsr.s	.grabbed
 .tailsgrab:
 		lea	(v_player2).w,a1		;then check player 2
-		bsr.s	.decideinputs
+		move.w	(v_jpadhold1p2).w,d1	;here are normal p2 inputs
+		bsr.s	.decideinputs		;then decide what inputs to use
 		moveq	#1,d5				;p2 bit
 		bra.s	.grabbed
 .decideinputs:
-		move.w	(v_jpadhold2).w,d1	;here are inputs
+		tst.w	(v_tailscontrol).w		;is human controlled?
+		bne.s	.inputsdecided			;if yes, branch
+		move.w	(v_jpadhold2).w,d1	;use p1 logical controls
 		cmpi.b	#id_TailsPlayer,obID(a1)	;is tails player?
 		bne.s	.inputsdecided				;if not, p1 inputs
 		move.w	(v_jpadhold2p2).w,d1	;use p2 logical controls

@@ -288,6 +288,11 @@ TailsCPU_Init:
 ; loc_1BB30:
 TailsCPU_Spawning:
 	move.b	(v_jpadhold2p2).w,d0
+	cmpi.b	#id_TailsPlayer,obID(a0)	;is this tails?	
+	beq.s	.istails			;if yes, skip ahead
+	moveq	#0,d0				;clear d0
+	move.b	(v_jpadhold2).w,d0		;then p2 sonic input
+.istails:
 	andi.b	#btnB|btnC|btnA|btnStart,d0
 	bne.s	TailsCPU_Respawn
 	move.w	(v_framecount).w,d0
