@@ -2237,18 +2237,20 @@ Sonic_SwitchToPartner:
 .noafterimg
 		move.b	(v_player+obID).w,(v_player+obRoutine).w	;back up id to obRoutine
 		move.b	(v_player2+obID).w,(v_player2+obRoutine).w
-		move.b	(v_player+obRoutine).w,(v_player2+obID).w	;switch characters
-		move.b	(v_player2+obRoutine).w,(v_player+obID).w	
-		clr.b	(v_player+obRoutine).w				;clear obRoutine
-		clr.b	(v_player2+obRoutine).w
+
 		clr.b	(v_tailstails+obRoutine).w
 		clr.b	(v_tailstails+obID).w		;"delete" tails tails
-		clr.w	(v_player+obFrame).w
-		clr.w	(v_player2+obFrame).w
+
+		move.b	(v_player2+obRoutine).w,(v_player+obID).w
 		move.b	#id_Null,(v_player+obAnim).w			;hide animation while players update
+		move.b	#id_Run,(v_player+obPrevAni).w ; restart Sonic's animation
+
+		move.b	(v_player+obRoutine).w,(v_player2+obID).w	;switch characters	
 		move.b	#id_Null,(v_player2+obAnim).w			;hide animation while players update
-		move.b	#id_Run,(v_player+obPrevAni).w
 		move.b	#id_Run,(v_player2+obPrevAni).w
+
+		clr.b	(v_player+obRoutine).w				;clear obRoutine
+		clr.b	(v_player2+obRoutine).w
 
 		move.w	(v_player+obX).w,(v_player2+obX).w
 		move.w	(v_player+obY).w,(v_player2+obY).w
