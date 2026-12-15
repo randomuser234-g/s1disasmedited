@@ -1570,7 +1570,7 @@ Sonic_ResetOnFloor:
 		cmpi.b	#id_TailsPlayer,obID(a0) ; is Tails p1?
 		beq.w	Tails_ResetOnFloor		;if yes, run tails version of this code
 		cmpi.b	#id_KnucklesPlayer,obID(a0) ; is Knuckles p1?
-		bne.w	.notknuckles		;if not, run sonic's code
+		bne.s	.notknuckles		;if not, run sonic's code
 		jmp	Knuckles_ResetOnFloor		;if yes, run knuckles version of this code
 .notknuckles:
 		clr.b	(f_tailscarrysonic).w                   ; clear tails carrying sonic
@@ -1693,7 +1693,7 @@ Sonic_Death:	; Routine 6
 
 GameOver:
 	cmpa.w	#v_player,a0	;is Sonic player 1?
-	beq.w	.gameover	;if not, don't end the game, just respawn player 2
+	beq.s	.gameover	;if not, don't end the game, just respawn player 2
 	move.b	#0,spindash_flag(a0)
 	move.w	(v_limitbtm2).w,d0
 	addi.w	#$100,d0
@@ -1887,7 +1887,7 @@ Sonic_Animate:
 .sonicani:
 		lea	(Ani_Sonic).l,a1
 		tst.b	(v_super).w	; is Sonic Super?
-		beq.w	Sonic_Animate2		; if not, branch
+		beq.s	Sonic_Animate2		; if not, branch
 .supersonani:
 		lea	(Ani_SuperSonic).l,a1
 Sonic_Animate2:
@@ -1997,7 +1997,7 @@ Sonic_Animate2:
 
 .nomodspeed:
 		cmpi.b	#1,(v_s1peelout).w	; check if s1 peelout flag to 1
-		beq.w	.skiptonormalrun	;intentionally skip so $1000 inertia doesn't do cd anim
+		beq.s	.skiptonormalrun	;intentionally skip so $1000 inertia doesn't do cd anim
 		lea	(SonAni_RunFast).l,a1 		;use fastest running animation
 		cmpi.w	#$A00,d2	; is Sonic at higher running speed?
 		bcc.s	.running	; if yes, branch
@@ -2143,7 +2143,7 @@ Sonic_Animate2:
 .sonicanipush:
 		lea	(SonAni_Push).l,a1
 		tst.b	(v_super).w	; is Sonic Super?
-		beq.w	.loadanipush		; if not, branch
+		beq.s	.loadanipush		; if not, branch
 .supersonpush:
 		lea	(SupSonAni_Push).l,a1
 .loadanipush:
@@ -2206,28 +2206,41 @@ Sonic_SwitchToPartner:
 		;tst.b	(v_havepartner).w		;is partner toggled?
 		;beq.w	.noswitch			;if not, don't switch
 
+		tst.w	(v_air).w	; check air remaining
+		beq.w	.noswitch	; if out of air, branch
+
 		tst.b	(v_partnerswap).w		;is partner swappable?
-		beq.w	.noswitch			;if not, don't switch
+		beq.s	.noswitch			;if not, don't switch
 		tst.w	(v_debuguse).w	; is debug mode being used?
-		bne.w	.noswitch	; if yes, don't switch
+		bne.s	.noswitch	; if yes, don't switch
 
 		tst.b	(v_player2+obID).w			;does a p2 exist?
-		beq.w	.noswitch				;if not, don't switch
+		beq.s	.noswitch				;if not, don't switch
 		cmpi.b	#id_KnucklesPlayer,(v_player2+obID).w	;is a valid player? (Sonic,Tails,Knux)
-		bgt.w	.noswitch				;if not, don't switch
+		bgt.s	.noswitch				;if not, don't switch
 
 		tst.b	(f_playerctrl).w		;is Sonic frozen?
-		bne.w	.noswitch			;if yes, don't switch
+		bne.s	.noswitch			;if yes, don't switch
 		tst.b	(f_playerctrl2).w		;is Tails frozen?
-		bne.w	.noswitch			;if yes, don't switch
+		bne.s	.noswitch			;if yes, don't switch
 		tst.b	(f_lockctrl).w		;is Sonic unable to control?
-		bne.w	.noswitch			;if yes, don't switch
+		bne.s	.noswitch			;if yes, don't switch
 		tst.b	(f_lockctrlp2).w		;is Tails unable to control?
-		bne.w	.noswitch			;if yes, don't switch
+		bne.s	.noswitch			;if yes, don't switch
 		cmpi.b	#id_Wait,obAnim(a0)	;standing still?
-		bne.w	.noswitch			;if not, don't switch
+		bne.s	.noswitch			;if not, don't switch
 		cmpi.b	#id_Wait,(v_player2+obAnim).w	;standing still?
-		bne.w	.noswitch			;if not, don't switch
+		bne.s	.noswitch			;if not, don't switch
+
+		cmpi.b	#9,(v_timemin).w ; have 9 minutes elapsed?
+		bne.s	.switch	; if not, switch
+		cmpi.b	#59,(v_timesec).w ; have 59 seconds elapsed?
+		blt.w	.switch	; if not, branch
+.noswitch:	;if 9:59, don't switch
+		rts		
+
+
+.switch:
 		addq.l	#4,sp				;delay all other routines
 
 		cmpi.b	#id_SuperAfterImg,(v_starsobj4+obID).w	;does afterimg exist
@@ -2263,9 +2276,6 @@ Sonic_SwitchToPartner:
 		move.w	(v_player+obY).w,(v_player2+obY).w
 		move.w	#sfx_Switch,d0
 		jmp	(QueueSound2).l	; play "blip" sound
-.noswitch:	
-		rts
-
 Sonic_SetSpeed:
 		move.w	#son_maxspeed,(v_sonspeedmax).w ; Sonic's top speed
 		move.w	#son_acceleration,(v_sonspeedacc).w ; Sonic's acceleration
