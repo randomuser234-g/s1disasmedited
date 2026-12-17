@@ -51,6 +51,7 @@ Ani_Tails:
 	dc.w TlsAni_SwimCarry-Ani_Tails
 	dc.w TlsAni_SwimTired-Ani_Tails
 	dc.w TlsAni_DropDash-Ani_Tails
+	dc.w TlsAni_Victory-Ani_Tails
 
 TlsAni_Walk:	dc.b $FF, $10, $11,$12, $13, $14, $15, $E, $F, afEnd
 		even
@@ -153,4 +154,6 @@ TlsAni_SwimCarry: dc.b 4, $9B, $9C, afEnd, afEnd, afEnd, afEnd
 TlsAni_SwimTired: dc.b $B, $9D, $9E, $9F, afEnd, afEnd, afEnd
 		 even
 TlsAni_DropDash:	dc.b 7,  $46,  $46,  $46,     afEnd, afEnd
+		even
+TlsAni_Victory:	dc.b   $D, 5, 5, $A0,  $A1,  afBack, 1
 		even

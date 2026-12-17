@@ -51,6 +51,7 @@ ptr_SwimUp:	dc.w SonAni_SwimUp-Ani_Sonic
 ptr_SwimCarry:	dc.w SonAni_SwimCarry-Ani_Sonic
 ptr_SwimTired:	dc.w SonAni_SwimTired-Ani_Sonic
 ptr_DropDash:	dc.w SonAni_DropDash-Ani_Sonic
+ptr_Victory:	dc.w SonAni_Victory-Ani_Sonic
 
 SonAni_Walk:	dc.b $FF, fr_Walk13, fr_Walk14,	fr_Walk15, fr_Walk16, fr_Walk11, fr_Walk12, afEnd
 		even
@@ -155,6 +156,9 @@ SonAni_SwimTired:	dc.b 7, $3C, $3F, afEnd
 		even
 SonAni_DropDash:	dc.b 7,  fr_Roll5,  $35,  fr_Roll5,  $33,  afEnd,     afEnd, afEnd
 		even
+SonAni_Victory:	dc.b $17, fr_Wait2, fr_Wait1, fr_Wait1, $A8, $A9, afBack, 2
+		even
+
 
 id_Walk:	equ (ptr_Walk-Ani_Sonic)/2	; 0
 id_Run:		equ (ptr_Run-Ani_Sonic)/2	; 1
@@ -204,6 +208,7 @@ id_SwimUp:	equ (ptr_SwimUp-Ani_Sonic)/2	; $2C
 id_SwimCarry:	equ (ptr_SwimCarry-Ani_Sonic)/2	; $2D
 id_SwimTired:	equ (ptr_SwimTired-Ani_Sonic)/2	; $2E
 id_DropDash:	equ (ptr_DropDash-Ani_Sonic)/2	; $2F
+id_Victory:	equ (ptr_Victory-Ani_Sonic)/2	; $30
 ;---------------------------------------------------------------------------------------------------------
 Ani_SuperSonic:
 
@@ -255,6 +260,7 @@ Ani_SuperSonic:
 	dc.w SonAni_SwimCarry-Ani_SuperSonic
 	dc.w SonAni_SwimTired-Ani_SuperSonic
 	dc.w SonAni_DropDash-Ani_SuperSonic
+	dc.w SonAni_Victory-Ani_SuperSonic
 
 SupSonAni_Walk:	dc.b $FF,$70,$71,$72,$73,$74,$75,$FF,$FF,$FF
 		even

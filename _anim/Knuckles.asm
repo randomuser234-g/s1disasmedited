@@ -51,6 +51,7 @@ Ani_Knuckles:
 	dc.w KnucklesAni_SwimCarry-Ani_Knuckles
 	dc.w KnucklesAni_SwimTired-Ani_Knuckles
 	dc.w KnucklesAni_DropDash-Ani_Knuckles
+	dc.w KnucklesAni_Victory-Ani_Knuckles
 
 KnucklesAni_Walk:	dc.b $FF,  7,	8,  1,	2,  3,	4,  5,	6, afEnd
 		even
@@ -162,5 +163,8 @@ KnucklesAni_SwimCarry:	dc.b 7, $C0, $C0, afEnd,afEnd,afEnd,afEnd,afEnd
 KnucklesAni_SwimTired:	dc.b 7, $C0, $C0, afEnd,afEnd,afEnd,afEnd,afEnd
 		even
 KnucklesAni_DropDash:	dc.b 7,  $9A,  $9A,  $9A,  $9A,  $9A, afEnd, afEnd
+		even
+KnucklesAni_Victory:	dc.b   5,$B1,$B2,$B2,$B2,$B3,$B4,$FE,  1,  7,$B1,$B3,$B3
+			dc.b $B3,$B3,$B3,$B3,$B2,$B3,$B4,$B3,$FE,  4
 		even
 
