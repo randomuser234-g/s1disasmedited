@@ -2167,7 +2167,7 @@ Sonic_Animate2:
 ; LoadSonicDynPLC:
 Sonic_LoadGfx:
 	.sonictestanimnull:
-		cmpi.b	#$A7,obFrame(a0) ; higher than $A7?
+		cmpi.b	#$A9,obFrame(a0) ; higher than $A9?
 		bhi.s	.nullanim		; if yes, branch to avoid invalid animations
 		bra.s	.movefromanimtest		; branch to rest of code
 .nullanim

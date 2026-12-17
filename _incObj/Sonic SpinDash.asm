@@ -75,8 +75,7 @@ Sonic_ChargingSpinDash:			; If still charging the dash...
 		cmpi.w	#45,spindash_counter(a0)
 		blo.s	Sonic_SpinDash_ResetScr
 		move.w	#45,spindash_counter(a0)
-		addq.l	#4,sp
-		rts
+		bra.w	Sonic_SpinDash_ResetScr
 		
 	.buildspeed:
 		tst.w	obInertia(a0)	;already building speed?

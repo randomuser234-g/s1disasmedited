@@ -1,7 +1,7 @@
 OptionSelect:
 		cmpi.w	#$2,d0		; have you selected item $2 (sonic)?
 		bne.w	.tails	; if not, go to tails
-		move.b	#0,(v_character).w	; set the multiple character flag to 0 (indicating Sonic)
+		clr.b	(v_character).w	; set the multiple character flag to 0 (indicating Sonic)
 		move.b	#sfx_Ring,d0		; put value of ring sound into d0
 		bsr.w	.optionplaysound
 ;-----------------------------------------------------------------------------------------------------------
@@ -20,7 +20,7 @@ OptionSelect:
 		cmpi.b	#3,(v_havepartner).w	; already have this?
 		ble.s	.sonicandtailsvalid		; if not, don't turn off tails
 	.turnofftails:
-		move.b	#0,(v_havepartner).w	; set the partner flag to 0 (indicating no-one can follow)
+		clr.b	(v_havepartner).w	; set the partner flag to 0 (indicating no-one can follow)
 		move.b	#sfx_Bumper,d0		; put value of Bumper sound into d0
 .sonicandtailsvalid:
 		bsr.w	.optionplaysound
@@ -66,10 +66,10 @@ OptionSelect:
 	.movesenable:
 		cmpi.w	#$B,d0		; have you selected item $A (enable moves)?
 		bne.w	.s1peelout	; if not, go to sound test
-		move.b	#0,(v_flighttoggle).w	; set the flight toggle to 0 (enable tails' flight)
-		move.b	#0,(v_spindashtoggle).w	; set the spindash toggle to 0 (enable spindash)
-		move.b	#0,(v_peelouttoggle).w	; set the moves usability flag to 0 (enable peelout)
-		move.b	#0,(v_dropdashtoggle).w	; set the moves usability flag to 0 (enable dropdash)
+		clr.b	(v_flighttoggle).w	; set the flight toggle to 0 (enable tails' flight)
+		clr.b	(v_spindashtoggle).w	; set the spindash toggle to 0 (enable spindash)
+		clr.b	(v_peelouttoggle).w	; set the moves usability flag to 0 (enable peelout)
+		clr.b	(v_dropdashtoggle).w	; set the moves usability flag to 0 (enable dropdash)
 		move.b	#sfx_Lamppost,d0		; put value of lamppost sound into d0
 		bsr.w	.optionplaysound
 ;-----------------------------------------------------------------------------------------------------------
@@ -83,9 +83,9 @@ OptionSelect:
 	.cdpeelout:
 		cmpi.w	#$D,d0		; have you selected item $C (cd style peelout)?
 		bne.w	.gotopage2	; if not, do nothing
-		move.b	#0,(v_s1peelout).w	; set the moves usability flag to 1 (cd peelout)
+		clr.b	(v_s1peelout).w	; set the moves usability flag to 1 (cd peelout)
 		move.b	#sfx_Ring,d0		; put value of Ring sound into d0
-		bsr.w	.optionplaysound
+		bsr.s	.optionplaysound
 ;-----------------------------------------------------------------------------------------------------------
 	.gotopage2:
 		cmpi.w	#$F,d0		; have you selected item $E (go to page 2)?
@@ -99,7 +99,7 @@ OptionSelect:
 		cmpi.w	#$13,d0		; have you selected item $13 (start game)?
 		bne.w	.soundtest	; if not, go to sound test
 		tst.b	(f_levselcheat).w ; check if level select code is on
-		bne.w	.levsel	; if yes, do level select
+		bne.s	.levsel	; if yes, do level select
 		jmp	PlayLevel
 ;-----------------------------------------------------------------------------------------------------------
 	.soundtest:
@@ -107,7 +107,7 @@ OptionSelect:
 		bne.w	.donothing	; if not, do nothing
 		btst	#bitStart,(v_jpadpress1).w	;pressed start on this option?
 		bne.s	.title				;if yes, go to title
-		bra.w	.soundtestsel
+		bra.s	.soundtestsel
 ;-----------------------------------------------------------------------------------------------------------
 	.donothing:
 		jmp	LevelSelect
@@ -120,7 +120,7 @@ OptionSelect:
 		jmp	GM_Title
 .levsel:
 		move.b	#1,(v_menupage)
-		move.w	#$0,(v_levselitem).w	;go to top of list
+		clr.w	(v_levselitem).w	;go to top of list
 		jsr	LevSelTextLoad
 		jmp	LevelSelect
 ;----------------------------------------------------------------------------------------------------------
@@ -149,7 +149,7 @@ OptionSelect2:
 	.disablebonuses:
 		cmpi.w	#$5,d0		; have you selected item $5 (disable bonuses)?
 		bne.w	.goodend	; if not, do nothing
-		move.b	#0,(v_bonusfeat).w	; set the bonus feature flag to 0 (indicating no bonuses)
+		clr.b	(v_bonusfeat).w	; set the bonus feature flag to 0 (indicating no bonuses)
 		move.b	#sfx_Bumper,d0		; put value of Bumper sound into d0
 		bsr.w	.optionplaysound
 ;-----------------------------------------------------------------------------------------------------------
@@ -168,7 +168,7 @@ OptionSelect2:
 	.credits:
 		cmpi.w	#$A,d0		; have you selected item $A (credits)?
 		bne.w	.reigonswap	; if not, do nothing
-		move.b	#0,(v_emeralds).w
+		clr.b	(v_emeralds).w
 		bra.w	.playcredits		; if yes, branch
 ;-----------------------------------------------------------------------------------------------------------
 	.reigonswap:

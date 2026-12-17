@@ -46,10 +46,17 @@ Obj05_Main:
 .skiparttile:
 	moveq	#0,d0
 	move.b	obAnim(a2),d0
+	cmpi.b	#id_Victory,obAnim(a2)	;is Tails in his victory pose?
+	beq.s	.fliptailsvictory		;if yes, flip his tails
+
 	btst	#5,obStatus(a2)	; is Tails pushing something?
 	beq.s	.pushing	;if yes, branch
     
 	moveq	#4,d0
+	bra.s	.pushing
+.fliptailsvictory:
+	bchg	#0,obStatus(a0)
+
 .pushing:
 	cmp.b	Obj05_parent_prev_anim(a0),d0
 	beq.s	.display
@@ -94,16 +101,17 @@ Obj05AniSelection:
 	dc.b	0	; TlsAni_Glide				->
 	dc.b	0	; TlsAni_FallFromGlide			->
 	dc.b	$A	; TlsAni_HangFromTails			->
-	dc.b	1	; TlsAni_LandFromGlide				-> Swish
+	dc.b	1	; TlsAni_LandFromGlide			-> Swish
 	dc.b	$B	; TlsAni_Carry				->
-	dc.b	$B	; TlsAni_CarryUp				->
-	dc.b	$B	; TlsAni_FlyTired				->
-	dc.b	$B	; TlsAni_CarryTired				->
-	dc.b	0	; TlsAni_Swim			->
-	dc.b	0	; TlsAni_SwimUp			->
-	dc.b	0	; TlsAni_SwimCarry				->
+	dc.b	$B	; TlsAni_CarryUp			->
+	dc.b	$B	; TlsAni_FlyTired			->
+	dc.b	$B	; TlsAni_CarryTired			->
+	dc.b	0	; TlsAni_Swim				->
+	dc.b	0	; TlsAni_SwimUp				->
+	dc.b	0	; TlsAni_SwimCarry			->
 	dc.b	0	; TlsAni_SwimTired			->
 	dc.b	0	; TlsAni_DropDash			->
+	dc.b	1	; TlsAni_Victory				-> Swish
 	even
 ; ---------------------------------------------------------------------------
 ; Animation script - Tails' tails
@@ -159,7 +167,7 @@ Obj05Ani_Flying:	dc.b   1,$8E,$8F,$FF
 
 ; loc_1D184:
 LoadTailsTailsDynPLC:
-		cmpi.b	#$8F,obFrame(a0) ; higher than $8D?
+		cmpi.b	#$8F,obFrame(a0) ; higher than $8F?
 		bhi.s	.nullanim		; if yes, branch to avoid invalid animations
 		bra.s	.movefromanimtest		; branch to rest of code
 .nullanim:

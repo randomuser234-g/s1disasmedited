@@ -52,7 +52,7 @@ Tails_Main:	; Routine 0
 		move.b	#$18,obActWid(a0)
 		move.b	#4,obRender(a0) ; render_flags(Tails) = $80 | initial render_flags(Sonic)
 		cmpa.w	#v_player,a0	;is Tails player 1?
-		bne.w	.nospeed	;if not, don't set speed
+		bne.s	.nospeed	;if not, don't set speed
 		move.w	#make_art_tile(ArtTile_Sonic,0,0),obGfx(a0)	
 		bsr.w	Sonic_SetSpeed
 		;move.w	#son_speedmax,(v_sonspeedmax).w ; Sonic's top speed
@@ -65,7 +65,7 @@ Tails_Main:	; Routine 0
 ; Obj02_Control:
 Tails_Control:	; Routine 2
 		cmpa.w	#v_player,a0	;is Tails player 1?
-		bne.w	.player2	;if not, cpu controls
+		bne.s	.player2	;if not, cpu controls
 		move.w	(v_jpadhold2).w,(v_jpadhold2p2).w
 		bsr.w	Sonic_PanCamera		; Run extended camera panning calculations
 		tst.w	(f_debugmode).w	; is debug cheat enabled?
@@ -90,10 +90,9 @@ Tails_Control:	; Routine 2
 	move.w	(v_jpadhold1p2).w,(v_jpadhold2p2).w
 +
 	bsr.w	TailsCPU_Control
+	bra.s	.p2checkiflocked
 
 .ignorecontrols:
-		cmpa.w	#v_player,a0	;is Tails player 1?
-		bne.w	.p2checkiflocked	;if not, check p2 flag
 		btst	#0,(f_playerctrl).w ; are controls locked?
 		beq.s	.checkifflying	;if not, branch
 		move.b	#0,double_jump_flag(a0)
@@ -421,7 +420,7 @@ loc_1BC68:
 TailsCPU_Flying_SonicOK:
 	move.w	#6,(v_tailscpuroutine).w	; => TailsCPU_Normal
 	move.b	#$0,(f_playerctrl2).w
-	move.b	#id_Walk,obAnim(a0)
+	move.b	#id_Walk,obAnim(a0)	;changed from id_Walk
 	move.w	#0,obVelX(a0)
 	move.w	#0,obVelY(a0)
 	move.w	#0,obInertia(a0)
@@ -466,31 +465,30 @@ TailsCPU_Normal_SonicOK:
 	bne.w	TailsCPU_Normal_HumanControl		; (if not, branch)
 	tst.b	(f_playerctrl2).w			; and Tails isn't fully object controlled (&$80)
 	bmi.w	TailsCPU_Normal_HumanControl		; (if not, branch)
-	tst.b	(f_tailscarrysonic).w                   ; is tails flying?
+	tst.b	(f_tailscarrysonic).w                   ; is tails carrying sonic?
         beq.s   .dontflysonic				;if not, don't do this
-	jmp	Tails_SonicControl
+	jmp	Tails_SonicControl			;give tails controls to sonic
 .dontflysonic:
+	tst.b	obID(a1)			;is Sonic gone?
+	bne.s	.followsonic				;if not, continue following him
+	rts						;otherwise stop moving
+.followsonic:
 	tst.w	locktime(a0)			; and Tails' movement is locked (usually because he just fell down a slope)
 	beq.s	.nopanic					; (if not, branch)
 	tst.w	obInertia(a0)			; and Tails is stopped, then...
 	bne.s	.nopanic					; (if not, branch)
 	move.w	#8,(v_tailscpuroutine).w	; => TailsCPU_Panic
 .nopanic:
-
-.chkbigring:
-	tst.b	(f_bigring).w	;is sonic in a giant ring?
-	beq.w	.followsonic	;if not, find sonic
-	rts	;otherwise don't follow sonic, 2p can still be used
-.followsonic:
-		move.w	(v_trackpos).w,d0
+	;tracking code to follow sonic
+	move.w	(v_trackpos).w,d0
 	move.w	#$10,d1				;most tracking code from s3k hyper, this chunk added from s2 tails tracking
 	lsl.b	#2,d1				;same as above
 	addq.b	#4,d1				;end of above added
-		lea	(v_tracksonic).w,a1
-		sub.b	d1,d0
-		lea	(a1,d0.w),a1
-		move.w	(a1)+,d2			; Use previous player x_pos  d2 = earlier x position of Sonic
-		move.w	(a1)+,d3			; Use previous player y_pos  d3 = earlier y position of Sonic
+	lea	(v_tracksonic).w,a1
+	sub.b	d1,d0
+	lea	(a1,d0.w),a1
+	move.w	(a1)+,d2			; Use previous player x_pos  d2 = earlier x position of Sonic
+	move.w	(a1)+,d3			; Use previous player y_pos  d3 = earlier y position of Sonic
 	lea	(v_trackstatsonic).w,a1
 	move.w	(a1,d0.w),d1	; d1 = earlier input of Sonic
 	move.b	2(a1,d0.w),d4	; d4 = earlier status of Sonic
@@ -542,9 +540,9 @@ TailsCPU_Normal_FollowRight:
 	bne.s	TailsCPU_Normal_FilterAction
 
 	cmpi.b	#1,spindash_flag(a0)	;is spindashing?
-	beq.w	TailsCPU_Normal_FilterAction	;if yes, skip moving
+	beq.s	TailsCPU_Normal_FilterAction	;if yes, skip moving
 	cmpi.b	#2,spindash_flag(a0)	;is peelout?
-	beq.w	TailsCPU_Normal_FilterAction	;if yes, skip moving
+	beq.s	TailsCPU_Normal_FilterAction	;if yes, skip moving
 
 	addq.w	#1,obX(a0)
 	bra.s	TailsCPU_Normal_FilterAction
@@ -743,7 +741,7 @@ return_1BF36:
 ; Sonic_RecordPos:
 Tails_RecordPosition:
 		cmpa.w	#v_player,a0	;is Tails player 1?
-		bne.w	.dontrecord	;if not, do not record player position
+		bne.s	.dontrecord	;if not, do not record player position
 		move.w	(v_trackpos).w,d0
 		lea	(v_tracksonic).w,a1
 		lea	(a1,d0.w),a1
@@ -885,12 +883,12 @@ Tails_MdJump:	;flying thing here
                 ;movem.l (A7)+, A4-A6
 		;where carrying sonic data would be
 		cmpa.w	#v_player,a0	;is Tails player 1?
-		beq.w	.carryp2	;if yes, don't fly sonic
+		beq.s	.carryp2	;if yes, don't fly sonic
 		lea	(v_player).w,a1 ; a1=character
 		move.w	(v_jpadhold1).w,d2			;was d0
 		jsr	Tails_CarrySonic
 		tst.w	(v_tailscontrol).w	; if CPU has control
-		bne.w	.dontflysonic		; (if not, branch)
+		bne.s	.dontflysonic		; (if not, branch)
 		rts
 .carryp2:
 		tst.b	(v_player2+obID).w			;does a p2 exist?
@@ -1519,7 +1517,7 @@ Tails_LevelBound:
 ; Boundary_Bottom
 .bottom:
 		cmpi.w	#(id_SBZ<<8)+1,(v_zone).w ; is level SBZ2 ?
-		bne.w	.kill	; if not, kill Sonic
+		bne.s	.kill	; if not, kill Sonic
 		cmpi.w	#$2000,(v_player+obX).w
 		blo.w	.kill
 		clr.b	(v_lastlamp).w	; clear lamppost counter
@@ -1558,7 +1556,7 @@ Tails_Roll:
 		bra.s	.noslidemode
 .p2slidemode:
 		btst	#1,(f_slidemode).w		;changed from f_slidemode	;was tst.b
-		bne.w	.noroll
+		bne.s	.noroll
 
 .noslidemode:
 		move.b	(v_jpadhold2p2).w,d0
@@ -2183,7 +2181,7 @@ Tails_Death:	; Routine 6
 
 GameOverDup:
 	cmpa.w	#v_player,a0	;is Tails player 1?
-	beq.w	.gameover	;if not, don't end the game, just respawn player 2
+	beq.s	.gameover	;if not, don't end the game, just respawn player 2
 	;move.b	#1,(Scroll_lock_P2).w
 	move.b	#0,spindash_flag(a0)
 	;move.w	(v_limitbtm2tails).w,d0	;unused, thought tails' own level bounds were useful, but p1 level bounds works fine
@@ -2624,7 +2622,7 @@ TlsAniData:	include	"_anim/Tails.asm"
 ; LoadMilesDynPLC:
 
 Tails_LoadGfx:
-		cmpi.b	#$9F,obFrame(a0) ; higher than $9F?
+		cmpi.b	#$A1,obFrame(a0) ; higher than $A1?
 		bhi.s	.nullanim		; if yes, branch to avoid invalid animations
 		bra.s	.movefromanimtest		; branch to rest of code
 .nullanim:

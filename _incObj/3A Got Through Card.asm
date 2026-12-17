@@ -23,6 +23,7 @@ got_finalX = objoff_32		; position for card to finish on
 ; ===========================================================================
 
 Got_ChkPLC:	; Routine 0
+		bsr.w	Sonic_SetVictoryPose	;added
 		tst.l	(v_plc_buffer).w ; are the pattern load cues empty?
 		beq.s	Got_Main	; if yes, branch
 		rts
@@ -93,6 +94,7 @@ loc_C5FE:
 		bmi.s	locret_C60E
 		cmpi.w	#$200,d0	; has item moved beyond $200 on x-axis?
 		bhs.s	locret_C60E	; if yes, branch
+		bsr.w	Sonic_SetVictoryPose	;added
 		bra.w	DisplaySprite
 ; ===========================================================================
 
@@ -119,10 +121,12 @@ Got_Wait:	; Routine 4, 8, $C
 		addq.b	#2,obRoutine(a0)
 
 Got_Display:
+		bsr.w	Sonic_SetVictoryPose	;added
 		bra.w	DisplaySprite
 ; ===========================================================================
 
 Got_TimeBonus:	; Routine 6
+		bsr.w	Sonic_SetVictoryPose	;added
 		bsr.w	DisplaySprite
 		move.b	#1,(f_endactbonus).w ; set time/ring bonus update flag
 		moveq	#0,d0
@@ -207,6 +211,7 @@ loc_C6EA:
 		move.w	#1,(f_restart).w ; restart level
 
 Got_Display2:
+		bsr.w	Sonic_SetVictoryPose		;added
 		bra.w	DisplaySprite
 ; ===========================================================================
 ; ---------------------------------------------------------------------------
@@ -266,6 +271,7 @@ Got_ChgPos2:
 		bmi.s	locret_C748
 		cmpi.w	#$200,d0	; has item moved beyond $200 on x-axis?
 		bhs.s	locret_C748	; if yes, branch
+		bsr.w	Sonic_SetVictoryPose	;added
 		bra.w	DisplaySprite
 ; ===========================================================================
 
@@ -278,6 +284,10 @@ Got_SBZ2:
 		bne.w	DeleteObject
 		addq.b	#2,obRoutine(a0)
 		clr.b	(f_lockctrl).w	; unlock controls
+		clr.b	(f_lockctrlp2).w	; unlock controls
+		clr.w	(v_tailscontrol).w ; unlock cpu controls
+		clr.w	(v_player+locktime).w
+		clr.w	(v_player2+locktime).w
 		move.w	#bgm_FZ,d0
 		jmp	(QueueSound1).l	; play FZ music
 ; ===========================================================================
@@ -286,6 +296,28 @@ loc_C766:	; Routine $10
 		addq.w	#2,(v_limitright2).w
 		cmpi.w	#$2100,(v_limitright2).w
 		beq.w	DeleteObject
+		rts
+Sonic_SetVictoryPose:
+		lea	(v_player).w,a1
+		btst	#1,obStatus(a1)	;is Sonic in the air?
+		bne.w	.chktails				;if yes, branch
+		move.b	#1,(f_lockctrl).w			;stop controls
+		clr.b	(v_jpadhold2).w				;stop controls
+		bsr.s	.setpose
+.chktails:
+		lea	(v_player2).w,a1
+		btst	#1,obStatus(a1)	;is Tails in the air?
+		bne.w	.wait				;if yes, branch
+		move.w	#60,(v_tailscontrol).w ; take tails controls for 1 second
+		move.b	#1,(f_lockctrlp2).w
+.setpose:
+		move.b	#id_Victory,obAnim(a1)		;play victory
+		move.w	#$30,locktime(a1)
+		clr.w	obInertia(a1)
+		clr.w	obVelX).w
+		clr.b	spindash_flag(a1)
+		clr.b	double_jump_flag(a1)
+.wait:
 		rts
 ; ===========================================================================
 		;    x-start, x-main, y-main,

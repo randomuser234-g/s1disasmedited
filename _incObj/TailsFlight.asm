@@ -2,11 +2,11 @@ Tails_Flight:
 		tst.w	(f_demo).w		;is a demo playing? 
 		bne.w	rts_TailsFlight		;if yes, don't fly
 		cmpi.b	#1,(v_flighttoggle).w	; check if flight toggle is 1 (indicating no flight)
-		beq.w	rts_TailsFlight
+		beq.s	rts_TailsFlight
 		cmpi.b	#id_Transform,obAnim(a0)			; is Tails transforming?
-		beq.w	rts_TailsFlight						;if yes, don't fly
+		beq.s	rts_TailsFlight						;if yes, don't fly
 		btst	#2,obStatus(a0)		; tails is rolling?
-		beq.w	rts_TailsFlight		;if not, don't fly
+		beq.s	rts_TailsFlight		;if not, don't fly
 		move.b	(v_jpadpress2p2).w,d0
 		andi.b	#btnABC,d0	; is A, B or C pressed?
 		beq.s	rts_TailsFlight		;if not, don't fly
@@ -68,14 +68,14 @@ Tails_StartFlying:	;is tails in these flying/swimming animations?
 		beq.s	.flying		;if yes, fly
 	.noflying:
 		;if not in the animations, do not fly
-		move.b	#0,double_jump_flag(a0)
+		clr.b	double_jump_flag(a0)
 		clr.b	(f_tailscarrysonic).w
 		rts
 	.flying:
 		bsr.w	Tails_SetFlyingAnimation
 		cmpi.b	#1,double_jump_flag(a0)
 		bne.s	FlyP1
-		cmpi.w	#0,(v_flytimer).w		;out of time?
+		tst.w	(v_flytimer).w		;out of time?
 		beq.s	Tails_Speed2			;skip controls if tired
 		cmpi.b	#id_SwimCarry,obAnim(a0)	;is tails in carry swim animation?
 		beq.s	Tails_Speed2		;if yes, skip controls as if tired
@@ -106,7 +106,7 @@ Fly_DoNothing:
 
 ;Offset_0x00DC3E:
 FlyP1:
-		cmpi.w	#0,(v_flytimer).w		;out of time?
+		tst.w	(v_flytimer).w		;out of time?
 		beq.s	FlyP3				;skip controls if yes
 		cmpi.b	#id_SwimCarry,obAnim(a0)	;is tails in carry swim animation?
 		beq.s	FlyP3		;if yes, skip controls as if tired
@@ -133,6 +133,12 @@ FlyP3:
 		rts
 ; End of function Tails_StartFlying
 Tails_SonicControl:
+		tst.b	(f_playerctrl).w	;is sonic frozen?
+		beq.s	.notfrozen		;if not, branch
+		clr.b	double_jump_flag(a0)	;stop flying
+		clr.b	(f_tailscarrysonic).w	;stop carrying sonic
+		rts
+.notfrozen
 		move.b	(v_jpadhold2).w,d0
 		andi.b	#btnL|btnR,d0
 		beq.s	.ABC
@@ -154,7 +160,7 @@ Tails_SonicControl:
 .donothing:
 		rts
 Tails_SetFlyingAnimation:
-		cmpi.w	#0,(v_flytimer).w
+		tst.w	(v_flytimer).w
 		beq.s	Tails_FlyAnimNoTimer
 		subq.w	#1,(v_flytimer).w
 Tails_FlyAnimNoTimer:
@@ -165,21 +171,22 @@ Tails_FlyAnimNoTimer:
 		beq.s	.nottired			;if yes, ignore other animations
 		cmpi.b	#1,(f_tailscarrysonic).w		;carrying sonic?
 		beq.s	.carry				;if yes, carrying animation
-		cmpi.w	#0,(v_flytimer).w		;out of time?
+		tst.w	(v_flytimer).w		;out of time?
 		beq.s	.flytired			;if yes, tired animation
 .nottired:
 		move.b	#id_Fly,obAnim(a0)
 .sound:
 		;sound effect
+		cmpi.b	#id_TailsPlayer,obID(a0)		;is tails the one flying?
+		bne.s	.skipsound			;if not, skip sound
 		move.b	(v_framecount+1).w,d0
 		addq.b	#8,d0
 		andi.b	#$F,d0
 		bne.s	.skipsound
 		move.w	#sfx_Flying,d0
-		jsr	(QueueSound2).l	; play flying sound
-		rts
+		jmp	(QueueSound2).l	; play flying sound
 .carry:
-		cmpi.w	#0,(v_flytimer).w		;out of time
+		tst.w	(v_flytimer).w		;out of time
 		beq.s	.carrytired			;if yes, tired animation
 		move.b	#id_Carry,obAnim(a0)
 		tst.w	obVelY(a0)			;flying higher?
@@ -200,7 +207,7 @@ Tails_FlyAnimNoTimer:
 		beq.s	.nottired2			;if yes, ignore other animations
 		cmpi.b	#1,(f_tailscarrysonic).w		;carrying sonic?
 		beq.s	.swimcarry				;if yes, carrying animation
-		cmpi.w	#0,(v_flytimer).w		;out of time
+		tst.w	(v_flytimer).w		;out of time
 		beq.s	.swimtired			;if yes, tired animation
 .nottired2:
 		move.b	#id_Swim,obAnim(a0)

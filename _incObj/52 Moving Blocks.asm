@@ -66,23 +66,23 @@ MBlock_Platform: ; Routine 2
 ; ===========================================================================
 
 MBlock_StandOn:	; Routine 4
-	if FixBugs
+	;if FixBugs
 		; MBlock_Move manipulates the stack pointer, potentially
 		; resulting in a crash. To avoid this, don't store data on
 		; the stack. We can use object scratch RAM instead.
 		move.w	obX(a0),objoff_38(a0)
-	else
-		move.w	obX(a0),-(sp)
-	endif
+	;else
+		;move.w	obX(a0),-(sp)
+	;endif
 		bsr.w	MBlock_Move
 		moveq	#0,d1
 		move.b	obActWid(a0),d1
 		moveq	#8,d3
-	if FixBugs
+	;if FixBugs
 		move.w	objoff_38(a0),d4
-	else
-		move.w	(sp)+,d4
-	endif
+	;else
+		;move.w	(sp)+,d4
+	;endif
 		jsr	(PlatformObject).l
 
 MBlock_ChkDel:
@@ -178,9 +178,9 @@ MBlock_05_End:
 MBlock_Type06:
 		bsr.w	SpeedToPos
 		addi.w	#$18,obVelY(a0)	; make the platform fall
-		bsr.w	ObjFloorDist
+		jsr	ObjFloorDist
 		tst.w	d1		; has platform hit the floor?
-		bpl.w	locret_FFA0	; if not, branch
+		bpl.s	locret_FFA0	; if not, branch
 		add.w	d1,obY(a0)
 		clr.w	obVelY(a0)	; stop platform falling
 		clr.b	obSubtype(a0)	; change to type 00 (non-moving)

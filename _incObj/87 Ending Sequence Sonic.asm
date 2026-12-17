@@ -107,18 +107,18 @@ Obj87_SurpriseP2:
 		cmpi.b	#id_TailsPlayer,(v_player2+obID).w	;does p2 tails exist?
 		bne.s	.skipp2tails		;if not, skip relevant code
 		move.b	#1,(f_playerctrl2).w		;freeze p2
-		move.b	#id_Wait,(v_player2+obAnim).w	;make p2 look in surprise
-		move.b	#$21,(v_player2+obAniFrame).w	
+		move.b	#id_Victory,(v_player2+obAnim).w	;make p2 look in surprise
+		move.b	#$3,(v_player2+obTimeFrame).w	
 		rts
 .sonicsurprise:
 		move.b	#1,(f_playerctrl2).w		;freeze p2
-		move.b	#id_Wait,(v_player2+obAnim).w	;make p2 look in surprise
-		move.b	#$C,(v_player2+obAniFrame).w	
+		move.b	#id_Victory,(v_player2+obAnim).w	;make p2 look in surprise
+		move.b	#$3,(v_player2+obTimeFrame).w	
 		rts
 .knucklessurprise:
 		move.b	#1,(f_playerctrl2).w		;freeze p2
-		move.b	#id_Wait,(v_player2+obAnim).w	;make p2 look in surprise
-		move.b	#$68,(v_player2+obAniFrame).w	
+		bclr	#0,(v_player2+obStatus).w	;make knuckles face right, face left looks somewhat odd
+		move.b	#id_Victory,(v_player2+obAnim).w	;make p2 pose	
 .skipp2tails:
 		rts
 ; ===========================================================================

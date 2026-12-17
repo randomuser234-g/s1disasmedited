@@ -9,13 +9,16 @@ Tails_CarrySonic:
 	bne.s	.2pwtunnelchk
 	btst	#0,(f_wtunnelmode).w	;wind tunnel active?	;was tst.b
 	bne.w	.stopcarrysonic		;if yes, stop carrying sonic
+	tst.b	(f_playerctrl).w	;controlled by objects?
+	bne.w	.stopcarrysonic		;if yes, stop carrying sonic
 	bra.s	.afterwtunnel
 .2pwtunnelchk:
 	btst	#1,(f_wtunnelmode).w	;wind tunnel active?	;was tst.b
 	bne.w	.stopcarrysonic		;if yes, stop carrying sonic
+	tst.b	(f_playerctrl2).w	;controlled by objects?
+	bne.w	.stopcarrysonic		;if yes, stop carrying sonic
 .afterwtunnel:
-	tst.b	(f_playerctrl).w	;controlled by objects?
-	bmi.w	.stopcarrysonic		;if yes, stop carrying sonic
+
 
 	cmpi.b	#4,obRoutine(a1)	;is sonic alive?
 	bhs.w	.stopcarrysonic		;if not, stop carrying sonic
@@ -56,19 +59,15 @@ Tails_CarrySonic:
 	bhs.w	.stopcarrysonic
 .leftorright:
 	;face left or right
-	btst	#0,obStatus(a0)		;tails facing left?
-	bne.s	.notleft		;if not, don't face left
 	bclr	#0,obStatus(a1)		;try to copy facing left/right
-	bra.s	.afterdirections
-.notleft:
+	btst	#0,obStatus(a0)		;tails facing left?
+	beq.s	.afterdirections	;if not, don't face left
 	bset	#0,obStatus(a1)		;try to copy facing left/right
 .afterdirections:
 	;be airborne
-	btst	#1,obStatus(a0)		;tails in the air?
-	bne.s	.notairborne		;if not, don't be airborne
 	bclr	#1,obStatus(a1)		;try to copy being in the air
-	bra.s	.afteraircheck
-.notairborne:
+	btst	#1,obStatus(a0)		;tails in the air?
+	beq.s	.afteraircheck		;if not, don't be airborne
 	bset	#1,obStatus(a1)		;try to copy being in the air
 .afteraircheck:
 	clr.w	obInertia(a1)
@@ -80,11 +79,6 @@ Tails_CarrySonic:
 	move.b	#id_HangFromTails,obAnim(a1)
 	move.b	#1,(f_tailscarrysonic).w
 	move.b	#0,(v_tailscpujump).w
-	;cmpa.w	#v_player,a1		;is player 1?
-	;bne.s	.player2letgo		;if not, check for player 2
-	;btst	#bitDn,(v_jpadpress2).w ; is down being pressed?
-	;bne.s	.letgo	; if not, branch
-	;rts
 .player2letgo:
 	btst	#bitDn,d2			;(v_jpadpress2p2).w ; is down being pressed?
 	bne.s	.letgo	; if not, branch

@@ -68,8 +68,7 @@ Sonic_ChargingPeelout:			; If still charging the dash...
 		cmpi.w	#30,spindash_counter(a0)	;timer finished?
 		blo.s	Sonic_Peelout_ResetScr		;if not, branch
 		move.w	#30,spindash_counter(a0)	;cap the timer
-		addq.l	#4,sp
-		rts
+		bra.w	Sonic_Peelout_ResetScr
 
 		.buildspeed:
 	moveq	#100,d0				; Get charge speed increment value
