@@ -2266,8 +2266,8 @@ Sonic_SwitchToPartner:
 		bset	#1,(v_player2+obStatus).w
 		bclr	#3,(v_player2+obStatus).w
 
-		move.w	#5,(v_player+flashtime).w
-		move.w	#5,(v_player2+flashtime).w
+		move.w	#3,(v_player+flashtime).w
+		move.w	#3,(v_player2+flashtime).w
 
 		clr.b	(v_player+obRoutine).w				;clear obRoutine
 		clr.b	(v_player2+obRoutine).w

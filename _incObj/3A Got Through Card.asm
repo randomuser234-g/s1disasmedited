@@ -302,21 +302,23 @@ Sonic_SetVictoryPose:
 		btst	#1,obStatus(a1)	;is Sonic in the air?
 		bne.w	.chktails				;if yes, branch
 		move.b	#1,(f_lockctrl).w			;stop controls
-		clr.b	(v_jpadhold2).w				;stop controls
-		bsr.s	.setpose
+		clr.w	(v_jpadhold2).w				;stop controls
+		bra.s	.setpose
 .chktails:
 		lea	(v_player2).w,a1
 		btst	#1,obStatus(a1)	;is Tails in the air?
 		bne.w	.wait				;if yes, branch
 		move.w	#60,(v_tailscontrol).w ; take tails controls for 1 second
 		move.b	#1,(f_lockctrlp2).w
+		clr.w	(v_jpadhold2p2).w				;stop controls
 .setpose:
-		move.b	#id_Victory,obAnim(a1)		;play victory
-		move.w	#$30,locktime(a1)
 		clr.w	obInertia(a1)
-		clr.w	obVelX).w
+		clr.w	obVelX(a1)
 		clr.b	spindash_flag(a1)
 		clr.b	double_jump_flag(a1)
+		clr.w	obAngle(a1)			;attempt stopping rolling by clearing angle
+		move.b	#id_Victory,obAnim(a1)		;play victory pose
+		move.w	#5,locktime(a1)
 .wait:
 		rts
 ; ===========================================================================
