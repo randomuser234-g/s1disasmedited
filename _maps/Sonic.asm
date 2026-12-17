@@ -1,4 +1,4 @@
-Map_00a9: mappingsTable
+Map_d0fd: mappingsTable
 	mappingsTableEntry.w	Map_4e18_0
 	mappingsTableEntry.w	Map_4e18_1
 	mappingsTableEntry.w	Map_4e18_2
@@ -167,6 +167,8 @@ Map_00a9: mappingsTable
 	mappingsTableEntry.w	Map_4e18_165
 	mappingsTableEntry.w	Map_4e18_166
 	mappingsTableEntry.w	Map_4e18_167
+	mappingsTableEntry.w	Map_d0fd_168
+	mappingsTableEntry.w	Map_d0fd_169
 
 Map_4e18_0:	spriteHeader
 Map_4e18_0_End
@@ -1156,5 +1158,17 @@ Map_4e18_167:	spriteHeader
  spritePiece -4, -$B, 3, 2, 8, 0, 0, 0, 0
  spritePiece 4, 5, 3, 2, $E, 0, 0, 0, 0
 Map_4e18_167_End
+
+Map_d0fd_168:	spriteHeader
+ spritePiece -$10, -$14, 3, 2, 0, 0, 0, 0, 0
+ spritePiece -$10, -4, 3, 2, 6, 0, 0, 0, 0
+ spritePiece -8, $C, 3, 1, $C, 0, 0, 0, 0
+Map_d0fd_168_End
+
+Map_d0fd_169:	spriteHeader
+ spritePiece -$10, -$14, 3, 2, 0, 0, 0, 0, 0
+ spritePiece -$10, -4, 3, 2, 6, 0, 0, 0, 0
+ spritePiece -8, $C, 3, 1, $C, 0, 0, 0, 0
+Map_d0fd_169_End
 
 	even

@@ -1,4 +1,4 @@
-DPLC_a9be: mappingsTable
+DPLC_fd3e: mappingsTable
 	mappingsTableEntry.w	DPLC_18d0_0
 	mappingsTableEntry.w	DPLC_18d0_1
 	mappingsTableEntry.w	DPLC_18d0_2
@@ -167,6 +167,8 @@ DPLC_a9be: mappingsTable
 	mappingsTableEntry.w	DPLC_18d0_165
 	mappingsTableEntry.w	DPLC_18d0_166
 	mappingsTableEntry.w	DPLC_18d0_167
+	mappingsTableEntry.w	DPLC_fd3e_168
+	mappingsTableEntry.w	DPLC_fd3e_169
 
 DPLC_18d0_0:	dplcHeader
 DPLC_18d0_0_End
@@ -985,5 +987,15 @@ DPLC_18d0_167:	dplcHeader
  dplcEntry $10, $AAC
  dplcEntry 4, $ABC
 DPLC_18d0_167_End
+
+DPLC_fd3e_168:	dplcHeader
+ dplcEntry $C, $AC0
+ dplcEntry 3, $1D
+DPLC_fd3e_168_End
+
+DPLC_fd3e_169:	dplcHeader
+ dplcEntry $C, $ACC
+ dplcEntry 3, $1D
+DPLC_fd3e_169_End
 
 	even
