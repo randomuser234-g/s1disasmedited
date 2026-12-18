@@ -33,6 +33,9 @@ s
 -extend sprite mappings/art limit: markeyjester	(sonic retro)
 https://info.sonicretro.org/SCHG_How-to:Extend_the_Sonic_1_sprite_mappings_and_art_limit
 
+-victory poses in s1: aledrawer2008 (sonic retro)
+https://info.sonicretro.org/SCHG_How-to:Add_Victory_Poses_In_Sonic_1
+
 -death boundary bug fix: markeyjester	(sonic retro) (not used standalone since FixBugs has it by default)
 https://info.sonicretro.org/SCHG_How-to:Fix_the_death_boundary_bug
 
