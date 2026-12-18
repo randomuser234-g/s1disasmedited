@@ -145,9 +145,9 @@ Sign_SonicRun:	; Routine 6
 	;endif
 		;move.b	#1,(f_lockctrl).w ; lock controls
 		;move.w	#btnR<<8,(v_jpadhold2).w ; make Sonic run to the right
-
+		;move.w	#$FFFF,(v_tailscontrol).w ; take tails cpu controls forever
 		;move.b	#1,(f_lockctrlp2).w ; lock controls
-		;move.w	#btnR<<8,(v_jpadhold2p2).w ; make Sonic run to the right
+		;move.w	#btnR<<8,(v_jpadhold2p2).w ; make Tails run to the right
 
 	;if FixBugs=0
 loc_EC70:
