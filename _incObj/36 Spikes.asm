@@ -143,22 +143,24 @@ Spik_Hurt:
 		cmpi.b	#4,obRoutine(a0)	;sonic in normal routines?
 		bhs.s	loc_CF20		;if not, likely already hurt, branch
 
-	if Revision<>2|FixBugs
+	;if Revision<>2|FixBugs
 		move.l	obY(a0),d3
 		move.w	obVelY(a0),d0
 		ext.l	d0
 		asl.l	#8,d0
-	else
+		;remove revision 2 spike bug fix
+
+	;else
 		; --- REVXB ("Revision 2") Spike Bug Fix ---
 		; REVXB is a mod of REV01 created for Sonic Mega Collection (2002), and
 		; the only change made is this dirty spike bug fix. The above code was
 		; relocated to unused vector entries at the start of the ROM (see "loc_E0"). 
 		; Consider enabling "FixBugs" for a clean solution (see above).
-		tst.w	flashtime(a0)	; Is Sonic flashing after being hurt?
-		bne.s	loc_CF20	; If so, skip getting hurt
-		jmp	(loc_E0).l	; This is a copy of the above code that was pushed aside for this
+		;tst.w	flashtime(a0)	; Is Sonic flashing after being hurt?
+		;bne.s	loc_CF20	; If so, skip getting hurt
+		;jmp	(loc_E0).l	; This is a copy of the above code that was pushed aside for this
 loc_D5A2:
-	endif
+	;endif
 
 		sub.l	d0,d3
 		move.l	d3,obY(a0)

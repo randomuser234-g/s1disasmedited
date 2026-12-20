@@ -94,9 +94,15 @@ Bub_ChkWater:	; Routine 4
 		btst	#2,obStatus(a1)
 		beq.w	.burst
 		bclr	#2,obStatus(a1)
-		move.b	#$13,obHeight(a1)
 		move.b	#9,obWidth(a1)
-		subq.w	#5,obY(a1)
+		cmpi.b	#id_TailsPlayer,obID(a1)	;is tails?
+		beq.s	.tails				;if yes, tails height
+		move.b	#$13,obHeight(a1)		; sonic/knuckles height
+		subq.w	#5,obY(a1)			; sub difference between roll and standing
+		bra.w	.burst
+.tails
+		move.b	#$F,obHeight(a1)		; tails height
+		subq.w	#1,obY(a1)			; sub difference between roll and standing
 		bra.w	.burst
 ; ===========================================================================
 

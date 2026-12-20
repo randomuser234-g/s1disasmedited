@@ -66,6 +66,13 @@ Shi_Stars:	; Routine 4
 		beq.w	Shi_Start_Delete	; if yes, don't have invincibility
 		move.w	(v_trackpos).w,d0 ; get index value for tracking data
 		move.b	obAnim(a0),d1
+
+		;add code to fake having 4 trails since there is only 2
+		;btst	#0,(v_framecount+1).w	; Even frame? (Think of it as 'every other number' logic)
+		;beq.s	.evenframe			; If so, branch
+		;addq.b	#2,d1			;change position of trail to further back
+		;end of that
+.evenframe:
 		subq.b	#1,d1
 		bra.s	.trail
 ; ===========================================================================

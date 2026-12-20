@@ -841,7 +841,8 @@ Tails_Water:
 Tails_MdNormal:
                 clr.b	double_jump_flag(a0)              ; clear jump flag
 		bsr.w	Sonic_SwitchToPartner
-		bsr.w	TailsSetHeight
+		;bsr.w	TailsSetHeight
+		move.b	#$F,obHeight(a0)		;just set height directly
 		bsr.w	Tails_SpinDash
 		;bsr.w	Sonic_Peelout
 		bsr.w	Tails_Jump
